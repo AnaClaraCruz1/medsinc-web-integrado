@@ -61,7 +61,7 @@ public class ConsultaJdbcRepository {
                   FROM consultas
                  WHERE data_consulta = ?
                    AND hora_consulta = ?
-                   AND status <> 'cancelada'
+                   AND COALESCE(status, 'agendada') <> 'cancelada'
                    AND (paciente_id = ? OR medico_id = ?)
                 """, Integer.class, data, hora, pacienteId, medicoId);
         return total != null && total > 0;
