@@ -29,6 +29,34 @@ public class ConsultaService {
     }
 
     @Transactional
+    public void alterarStatus(int consultaId, String novoStatus) {
+        if (consultaId <= 0) {
+            throw new IllegalArgumentException("ID da consulta inválido.");
+        }
+        String status = novoStatus == null ? "" : novoStatus.trim().toLowerCase(Locale.ROOT);
+        if (!List.of("realizada", "cancelada").contains(status)) {
+            throw new IllegalArgumentException("O novo status deve ser Realizada ou Cancelada.");
+        }
+
+        ConsultaJdbcRepository.ConsultaStatus atual = repository.buscarStatus(consultaId);
+        if (atual == null) {
+            throw new IllegalArgumentException("Consulta não encontrada.");
+        }
+        String statusAtual = atual.status() == null || atual.status().isBlank()
+                ? "agendada" : atual.status().trim().toLowerCase(Locale.ROOT);
+        if (!"agendada".equals(statusAtual)) {
+            throw new IllegalArgumentException("Somente consultas agendadas podem ter o status alterado.");
+        }
+        if ("realizada".equals(status)
+                && LocalDateTime.of(atual.data(), atual.hora()).isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Não é possível marcar uma consulta futura como realizada.");
+        }
+        if (repository.atualizarStatusSeAgendada(consultaId, status) != 1) {
+            throw new IllegalArgumentException("A consulta foi alterada por outra operação. Atualize a listagem.");
+        }
+    }
+
+    @Transactional
     public void cadastrar(ConsultaCadastroRequest dados) {
         if (dados == null || dados.pacienteId() == null || dados.pacienteId() <= 0
                 || dados.medicoId() == null || dados.medicoId() <= 0
