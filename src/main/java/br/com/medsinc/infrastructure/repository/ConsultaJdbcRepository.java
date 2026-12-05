@@ -76,15 +76,19 @@ public class ConsultaJdbcRepository {
     }
 
     public boolean existeConflitoHorario(int pacienteId, int medicoId, Date data, Time hora) {
-        Integer total = jdbcTemplate.queryForObject("""
-                SELECT COUNT(*)
+        // SELECT ... FOR UPDATE é uma leitura atual no InnoDB: após aguardar
+        // o bloqueio do paciente/médico, enxerga commits concorrentes recentes.
+        List<Integer> conflitos = jdbcTemplate.query("""
+                SELECT consulta_id
                   FROM consultas
                  WHERE data_consulta = ?
                    AND hora_consulta = ?
                    AND COALESCE(status, 'agendada') <> 'cancelada'
                    AND (paciente_id = ? OR medico_id = ?)
-                """, Integer.class, data, hora, pacienteId, medicoId);
-        return total != null && total > 0;
+                 LIMIT 1
+                 FOR UPDATE
+                """, (rs, rowNum) -> rs.getInt(1), data, hora, pacienteId, medicoId);
+        return !conflitos.isEmpty();
     }
 
     public ConsultaStatus buscarStatus(int consultaId) {
