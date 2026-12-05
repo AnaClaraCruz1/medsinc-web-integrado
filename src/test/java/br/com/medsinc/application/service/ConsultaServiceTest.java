@@ -111,6 +111,15 @@ class ConsultaServiceTest {
     }
 
     @Test
+    void devePermitirConsultaCanceladaMesmoComConflitoDeHorario() {
+        when(repository.existeConflitoHorario(eq(2), eq(3), any(), any())).thenReturn(true);
+        var request = new ConsultaCadastroRequest(
+                2, 3, LocalDate.now().minusDays(1), java.time.LocalTime.of(9, 30), "cancelada");
+        assertDoesNotThrow(() -> service.cadastrar(request));
+        verify(repository).inserir(eq(2), eq(3), any(), any(), eq("cancelada"));
+    }
+
+    @Test
     void deveRejeitarDataAnteriorAoLimiteDoSistema() {
         var request = new ConsultaCadastroRequest(
                 2, 3, LocalDate.of(1899, 12, 31), java.time.LocalTime.of(9, 30), "cancelada");
