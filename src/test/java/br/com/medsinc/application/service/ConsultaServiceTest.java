@@ -132,4 +132,69 @@ class ConsultaServiceTest {
                 () -> service.cadastrar(new ConsultaCadastroRequest(2, 3, null, null, "agendada")));
         verifyNoInteractions(repository);
     }
+
+    @Test
+    void administradorPodeMarcarConsultaAgendadaComoRealizadaQuandoDataJaPassou() {
+        when(repository.buscarStatus(12)).thenReturn(
+                new ConsultaJdbcRepository.ConsultaStatus(
+                        LocalDate.now().minusDays(1), java.time.LocalTime.of(9, 0), "agendada"));
+        when(repository.atualizarStatusSeAgendada(12, "realizada")).thenReturn(1);
+
+        assertDoesNotThrow(() -> service.alterarStatus(12, "REALIZADA"));
+        verify(repository).atualizarStatusSeAgendada(12, "realizada");
+    }
+
+    @Test
+    void administradorPodeCancelarConsultaAgendada() {
+        when(repository.buscarStatus(13)).thenReturn(
+                new ConsultaJdbcRepository.ConsultaStatus(
+                        LocalDate.now().plusDays(2), java.time.LocalTime.of(9, 0), "agendada"));
+        when(repository.atualizarStatusSeAgendada(13, "cancelada")).thenReturn(1);
+
+        assertDoesNotThrow(() -> service.alterarStatus(13, "cancelada"));
+        verify(repository).atualizarStatusSeAgendada(13, "cancelada");
+    }
+
+    @Test
+    void naoPodeMarcarConsultaFuturaComoRealizada() {
+        when(repository.buscarStatus(14)).thenReturn(
+                new ConsultaJdbcRepository.ConsultaStatus(
+                        LocalDate.now().plusDays(1), java.time.LocalTime.of(9, 0), "agendada"));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.alterarStatus(14, "realizada"));
+        verify(repository, never()).atualizarStatusSeAgendada(anyInt(), anyString());
+    }
+
+    @Test
+    void naoPodeAlterarConsultaJaFinalizadaOuCancelada() {
+        when(repository.buscarStatus(15)).thenReturn(
+                new ConsultaJdbcRepository.ConsultaStatus(
+                        LocalDate.now().minusDays(1), java.time.LocalTime.of(9, 0), "cancelada"));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.alterarStatus(15, "realizada"));
+        verify(repository, never()).atualizarStatusSeAgendada(anyInt(), anyString());
+    }
+
+    @Test
+    void rejeitaConsultaInexistenteEStatusInvalido() {
+        when(repository.buscarStatus(999)).thenReturn(null);
+        assertThrows(IllegalArgumentException.class,
+                () -> service.alterarStatus(999, "cancelada"));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.alterarStatus(16, "agendada"));
+        verify(repository, never()).atualizarStatusSeAgendada(anyInt(), anyString());
+    }
+
+    @Test
+    void rejeitaConcorrenciaQuandoConsultaDeixaDeEstarAgendada() {
+        when(repository.buscarStatus(17)).thenReturn(
+                new ConsultaJdbcRepository.ConsultaStatus(
+                        LocalDate.now().minusDays(1), java.time.LocalTime.of(9, 0), "agendada"));
+        when(repository.atualizarStatusSeAgendada(17, "cancelada")).thenReturn(0);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.alterarStatus(17, "cancelada"));
+    }
 }
