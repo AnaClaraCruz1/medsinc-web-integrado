@@ -37,8 +37,10 @@ Este documento distingue implementação de validação. Os testes manuais já a
 - [x] Atualizar o clone com `git pull`, gerar o pacote local e iniciar o Spring Boot na versão final; a usuária confirmou a conclusão dessa sequência em 05/12/2026. O log detalhado do Maven não foi anexado à conversa.
 - [x] Validar manualmente no navegador a rejeição de consulta agendada com data passada, conforme confirmação anterior da usuária.
 - [x] Validar manualmente no navegador a nova ação administrativa de alteração de status de consulta agendada; a usuária confirmou que o teste funcionou em 05/12/2026.
-- [ ] Executar smoke tests integrados dos demais módulos com dados fictícios, incluindo permissões por perfil e token CSRF, sem repetir os testes de pacientes já aprovados.
-- [ ] Verificar geração, conteúdo e restauração controlada do backup em banco de teste isolado.
+- [x] Smoke tests manuais informados pela usuária em 05/12/2026: histórico médico, usuários e relatórios abriram/funcionaram conforme conferência realizada. Não foram alterados registros nesses módulos.
+- [x] A usuária acionou a opção de geração de backup na interface em 05/12/2026.
+- [ ] Confirmar o caminho e a existência do arquivo SQL gerado no servidor; a usuária ainda não confirmou o local de gravação.
+- [ ] Verificar conteúdo e restauração controlada do backup em banco de teste isolado. O clique em gerar backup não comprova restauração nem isolamento do destino.
 - [ ] Conferir evidência de preservação dos registros existentes sem executar alterações destrutivas no banco local.
 - [ ] Preparar evidências finais de testes locais e versionamento.
 - [ ] Preparar ZIP final sem dumps, backups, senhas ou dados pessoais.
