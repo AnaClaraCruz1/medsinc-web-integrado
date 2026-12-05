@@ -3,8 +3,8 @@
 ## GitHub Actions
 
 - Workflow: Build and test
-- Execução: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/45498247773
-- Commit validado: `d0494026cc94a49554d8de46a3285b0f7c94bf49`
+- Execução: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/45498427285
+- Commit validado: `0790a4aaf207e1c6a979bf24ac77af3f2d45fc99`
 - Ambiente: Ubuntu, Temurin Java 17 e Node.js 22
 - Resultado: sucesso
 
