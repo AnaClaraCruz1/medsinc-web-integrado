@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -131,7 +130,8 @@ class MySqlIntegrationIT {
         LocalTime hora = LocalTime.of(15, 45);
         CountDownLatch largada = new CountDownLatch(1);
 
-        try (var executor = Executors.newFixedThreadPool(2)) {
+        var executor = Executors.newFixedThreadPool(2);
+        try {
             var primeiro = executor.submit(() -> {
                 largada.await();
                 try {
@@ -157,6 +157,7 @@ class MySqlIntegrationIT {
             assertNotEquals(primeiroCriou, segundoCriou,
                     "Exatamente um dos dois agendamentos concorrentes deve ser aceito.");
         } finally {
+            executor.shutdownNow();
             jdbc.update("DELETE FROM consultas WHERE data_consulta = ? AND hora_consulta = ?",
                     java.sql.Date.valueOf(data), java.sql.Time.valueOf(hora));
         }
