@@ -54,17 +54,41 @@ public class ConsultaJdbcRepository {
                 pacienteId, medicoId, data, hora, status);
     }
 
+    /**
+     * Serializa agendamentos que compartilham paciente ou médico.
+     * Deve ser chamado dentro da transação de cadastro: os bloqueios FOR UPDATE
+     * permanecem ativos até a verificação de conflito e o INSERT serem concluídos.
+     */
+    public void bloquearRecursosAgendamento(int pacienteId, int medicoId) {
+        List<Integer> pacientes = jdbcTemplate.query(
+                "SELECT paciente_id FROM pacientes WHERE paciente_id = ? FOR UPDATE",
+                (rs, rowNum) -> rs.getInt(1), pacienteId);
+        if (pacientes.isEmpty()) {
+            throw new IllegalArgumentException("Paciente não encontrado.");
+        }
+
+        List<Integer> medicos = jdbcTemplate.query(
+                "SELECT usuario_id FROM usuarios WHERE usuario_id = ? AND perfil = 'medico' FOR UPDATE",
+                (rs, rowNum) -> rs.getInt(1), medicoId);
+        if (medicos.isEmpty()) {
+            throw new IllegalArgumentException("O profissional selecionado não possui perfil médico.");
+        }
+    }
 
     public boolean existeConflitoHorario(int pacienteId, int medicoId, Date data, Time hora) {
-        Integer total = jdbcTemplate.queryForObject("""
-                SELECT COUNT(*)
+        // SELECT ... FOR UPDATE é uma leitura atual no InnoDB: após aguardar
+        // o bloqueio do paciente/médico, enxerga commits concorrentes recentes.
+        List<Integer> conflitos = jdbcTemplate.query("""
+                SELECT consulta_id
                   FROM consultas
                  WHERE data_consulta = ?
                    AND hora_consulta = ?
                    AND COALESCE(status, 'agendada') <> 'cancelada'
                    AND (paciente_id = ? OR medico_id = ?)
-                """, Integer.class, data, hora, pacienteId, medicoId);
-        return total != null && total > 0;
+                 LIMIT 1
+                 FOR UPDATE
+                """, (rs, rowNum) -> rs.getInt(1), data, hora, pacienteId, medicoId);
+        return !conflitos.isEmpty();
     }
 
     public ConsultaStatus buscarStatus(int consultaId) {
