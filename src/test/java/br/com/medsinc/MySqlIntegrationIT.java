@@ -8,12 +8,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.transaction.TestTransaction;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -110,7 +114,7 @@ class MySqlIntegrationIT {
     }
 
     @Test
-    void geraArquivoDeBackupEmDiretorioTemporarioSemTocarNoBancoPrincipal(@TempDir Path diretorio) throws Exception {
+    void geraArquivoDeBackupEmDiretorioTemporario(@TempDir Path diretorio) throws Exception {
         Path arquivo = new BackupBancoService(jdbc, diretorio.toString()).gerarBackup();
 
         assertTrue(Files.isRegularFile(arquivo));
@@ -118,5 +122,43 @@ class MySqlIntegrationIT {
         String sql = Files.readString(arquivo);
         assertTrue(sql.contains("INSERT INTO `pacientes`"));
         assertTrue(sql.contains("Paciente Ficticio A"));
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void doisAgendamentosConcorrentesDoMesmoPacienteNaoConseguemReservarMesmoHorario() throws Exception {
+        LocalDate data = LocalDate.now().plusDays(30);
+        LocalTime hora = LocalTime.of(15, 45);
+        CountDownLatch largada = new CountDownLatch(1);
+
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var primeiro = executor.submit(() -> {
+                largada.await();
+                try {
+                    consultaService.cadastrar(new ConsultaCadastroRequest(1, 2, data, hora, "agendada"));
+                    return true;
+                } catch (IllegalArgumentException conflito) {
+                    return false;
+                }
+            });
+            var segundo = executor.submit(() -> {
+                largada.await();
+                try {
+                    consultaService.cadastrar(new ConsultaCadastroRequest(1, 3, data, hora, "agendada"));
+                    return true;
+                } catch (IllegalArgumentException conflito) {
+                    return false;
+                }
+            });
+
+            largada.countDown();
+            boolean primeiroCriou = primeiro.get();
+            boolean segundoCriou = segundo.get();
+            assertNotEquals(primeiroCriou, segundoCriou,
+                    "Exatamente um dos dois agendamentos concorrentes deve ser aceito.");
+        } finally {
+            jdbc.update("DELETE FROM consultas WHERE data_consulta = ? AND hora_consulta = ?",
+                    java.sql.Date.valueOf(data), java.sql.Time.valueOf(hora));
+        }
     }
 }
