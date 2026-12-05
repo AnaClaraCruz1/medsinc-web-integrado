@@ -2,40 +2,40 @@
 
 ## Versão integrada
 - Repositório: https://github.com/AnaClaraCruz1/medsinc-web-integrado
-- Branch de entrega atual: `main` (a validação adicional está proposta no PR nº 4).
-- Commit de integração original: `2acc92e028184ebaa8f1ac87b8cb22b410a271a9`.
-- PR nº 3: integração principal mesclada em 05/12/2026.
-- PR nº 4: validação integrada com MySQL e proteção transacional de agendamentos, ainda aguardando revisão/integração.
+- Branch de entrega: `main`.
+- Commit atual da integração: `421a1f759c6d53fdbc3a36d4c5ce14cd0a556025`.
+- PR nº 3: integração principal.
+- PR nº 4: validação integrada com MySQL e proteção transacional de agendamentos; mesclado na `main` em 05/12/2026.
 
 ## Validação comprovada
 - Pacote ZIP extraído e testado localmente no Windows em 05/12/2026 com Java 24.0.2.
-- Suíte Maven local: 54 testes unitários, zero falhas, zero erros e zero ignorados; `BUILD SUCCESS`.
-- CI do PR nº 4: [execução #78](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47576822694), concluída com sucesso.
-- Ambiente CI: MySQL 8.4 descartável; criação do banco pelo script oficial; aplicação da migração incremental de pacientes; carga de registros exclusivamente fictícios.
-- Resultado CI: 54 testes unitários + 9 testes de integração MySQL, totalizando 63 testes, zero falhas, zero erros e zero ignorados. Validação sintática de `app.js` e `modules.js` aprovada.
+- Suíte Maven local registrada: 54 testes unitários, zero falhas, zero erros e zero ignorados; `BUILD SUCCESS`.
+- CI pré-merge: 54 testes unitários + 9 testes de integração MySQL, total de 63, zero falhas, zero erros e zero ignorados; validação sintática de `app.js` e `modules.js` aprovada.
+- CI pós-merge na branch `main`: [execução #86](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948), concluída com sucesso no commit `421a1f759c6d53fdbc3a36d4c5ce14cd0a556025`. O job executou com sucesso preparação do MySQL, configuração do JDK 17 e Node.js, validação sintática JavaScript e testes unitários e de integração.
+- Ambiente CI: MySQL 8.4 descartável; criação do banco pelo script oficial; aplicação da migração incremental de pacientes; carga exclusiva de registros fictícios.
 - Integração MySQL: conexão e esquema migrado; cadastro/listagem de consultas; conflito de mesmo paciente; conflito de mesmo médico; cancelamento que libera o horário; alteração de status com persistência; validação de perfil médico; geração e inspeção do SQL de backup.
 - Concorrência: duas requisições simultâneas para o mesmo paciente e horário foram testadas em transações distintas; exatamente uma foi aceita.
+- Validação manual informada pela autora: fluxos de consulta, incluindo rejeição de agendamento passado e alteração administrativa de status; estoque; histórico médico; usuários; relatórios.
+- As correções e validações foram versionadas no histórico Git, com integração e revisão registradas nos PRs nº 3 e nº 4.
 
 ## Consultas: regra e proteção
-A autora já havia validado manualmente os fluxos de consulta no navegador, inclusive rejeição de agendamento passado e alteração administrativa de status. A ressalva técnica anterior não significava falha nesses fluxos; dizia respeito ao caso-limite de requisições simultâneas. O PR nº 4 acrescenta bloqueios transacionais de paciente e médico e teste concorrente real em MySQL. A regra de conflito continua sendo para o mesmo dia e horário exatos; o modelo não possui duração para calcular sobreposição de intervalos.
+Os fluxos manuais de consulta foram validados pela autora. O teste integrado adicional cobre o caso-limite de requisições simultâneas, com bloqueios transacionais de paciente e médico. A regra de conflito considera o mesmo dia e horário exatos; o modelo não possui duração para calcular sobreposição de intervalos.
 
 ## Backup
 - Backup local gerado e localizado: `medsinc-backup-20261205-183408.sql`, 43.346 bytes, em `medsinc-auditoria/backups`.
-- A autora informou que os dados usados são fictícios.
 - O arquivo permanece fora do GitHub e do ZIP de código.
-- O teste automatizado adicional gera um arquivo SQL em diretório temporário e verifica sua existência e conteúdo.
-- A restauração não foi executada. A geração e o armazenamento do arquivo estão comprovados; não se afirma que um procedimento de restauração tenha sido validado.
+- A CI gera um SQL em diretório temporário e verifica sua existência e conteúdo.
+- A restauração do dump não foi executada; não é declarada como teste concluído.
 
 ## Segurança e limites
 - Senhas novas armazenadas com BCrypt; migração de credencial legada após autenticação válida.
-- Sessão HttpOnly e SameSite=Lax; filtro CSRF aplicado aos métodos de escrita, inclusive PATCH.
+- Sessão HttpOnly e SameSite=Lax; filtro CSRF aplicado aos métodos de escrita.
 - Permissões por perfil nos módulos protegidos.
-- Trata-se de entrega acadêmica, não de certificação para produção. Implantação real exigiria HTTPS/cookie Secure, limitação de tentativas, revisão de retenção e avaliação de segurança independente.
+- Esta é uma entrega acadêmica, não uma certificação para produção. Implantação real exigiria HTTPS/cookie Secure, limitação de tentativas, revisão de retenção e avaliação de segurança independente.
 
-## Como obter o pacote acadêmico
-1. Abra o repositório e confirme a branch `main`.
-2. Use **Code → Download ZIP** ou o [ZIP direto da branch principal](https://github.com/AnaClaraCruz1/medsinc-web-integrado/archive/refs/heads/main.zip).
-3. Não acrescente `.env`, senhas, diretórios `target` ou dumps SQL ao pacote.
+## Pacote acadêmico
+- Repositório: https://github.com/AnaClaraCruz1/medsinc-web-integrado
+- ZIP da branch principal: https://github.com/AnaClaraCruz1/medsinc-web-integrado/archive/refs/heads/main.zip
+- Não incluir arquivos `.env`, senhas, diretórios `target` ou dumps SQL no pacote.
 
-## Estado
-A versão principal da integração foi validada localmente e por CI. As melhorias de teste com MySQL e proteção transacional foram executadas com sucesso na branch do PR nº 4; a incorporação dessas alterações à `main` depende da revisão/aprovação do PR.
+A edição e exclusão de pacientes permanecem fora do escopo desta entrega, para evitar operações destrutivas em registros clínicos sem regras específicas de integridade.
