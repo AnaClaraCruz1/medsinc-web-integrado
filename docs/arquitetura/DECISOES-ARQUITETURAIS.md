@@ -31,21 +31,31 @@ A migração incremental adicionou CPF, nascimento, telefone, e-mail e convênio
 - Senhas legadas são comparadas em tempo constante e migradas para BCrypt após autenticação válida.
 - Novas senhas também são gravadas com BCrypt.
 - Cookie de sessão HttpOnly e SameSite=Lax.
-- `GET /api/auth/csrf` cria/retorna token da sessão; o filtro exige `X-CSRF-TOKEN` em POST, PUT e DELETE, inclusive login; somente a emissão do token é isenta.
+- `GET /api/auth/csrf` cria/retorna token da sessão; o filtro exige `X-CSRF-TOKEN` em todos os métodos de escrita (POST, PUT, PATCH e DELETE), inclusive login; GET, HEAD e OPTIONS são isentos.
 - Autorização por perfil: estoque (administrador/farmacêutico), histórico (administrador/médico), usuários e backups (administrador), relatórios (administrador/técnico).
 - As rotas de pacientes e consultas exigem sessão autenticada.
+
+## Consultas e concorrência
+- O serviço valida datas, status e perfil médico.
+- Para agendamentos não cancelados, a transação bloqueia a linha do paciente e a linha do médico com `SELECT ... FOR UPDATE`, em ordem consistente, antes de verificar conflito e inserir.
+- A verificação de conflito usa leitura atual com bloqueio (`SELECT ... FOR UPDATE`), para enxergar agendamentos confirmados enquanto a transação aguardava.
+- Operações concorrentes que compartilhem paciente ou médico são serializadas pela aplicação. O teste de integração usa duas transações concorrentes no MySQL e confirma que apenas uma reserva para o mesmo paciente/horário é aceita.
+- O conflito definido pelo domínio é no mesmo dia e horário exatos. Como não há duração de consulta no modelo, não se calcula sobreposição de intervalos.
+- Consultas canceladas não bloqueiam um novo agendamento.
+- Escritas manuais diretamente no banco, fora do serviço, não passam por esses bloqueios da aplicação.
 
 ## Persistência por módulo
 - Pacientes: `PacienteJdbcRepository`.
 - Consultas: `ConsultaJdbcRepository`, com relacionamento para pacientes e usuários médicos.
 - Estoque, histórico, usuários, relatórios e backups: `GestaoJdbcRepository`.
 - Backup: `BackupBancoService` gera arquivo SQL de dados no servidor, sem comando destrutivo de exclusão; registros existentes são atualizados com `INSERT ... ON DUPLICATE KEY UPDATE`, sem excluir e reinserir as linhas. O esquema precisa existir no banco de destino.
+- A geração do arquivo é coberta por teste de integração em diretório temporário. A restauração não é declarada como testada.
 
 ## Cuidados com dados
 - Credenciais somente por variáveis de ambiente.
-- Dumps e arquivos de backup contêm dados pessoais e hashes de senha; não versionar nem anexar à entrega acadêmica.
+- Dumps e arquivos de backup contêm dados e hashes de senha; não versionar nem anexar à entrega acadêmica.
 - Usar dados fictícios em testes e capturas.
 - Não utilizar o sistema como serviço clínico real ou ambiente de produção sem revisão de segurança, privacidade e conformidade.
 
 ## Critério de conclusão
-Código implementado não equivale a validação. Cada fluxo precisa passar por testes automatizados, execução integrada e evidência correspondente. O plano de integração mantém separados os itens implementados dos itens efetivamente validados.
+A CI utiliza MySQL descartável, cria o esquema com o script do projeto, aplica a migração incremental, carrega dados fictícios e executa testes unitários e de integração. A validação de concorrência, persistência JDBC e geração de backup é registrada separadamente das verificações manuais da interface.
