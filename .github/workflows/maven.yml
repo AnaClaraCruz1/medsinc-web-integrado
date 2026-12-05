@@ -26,7 +26,7 @@ jobs:
       MEDSINC_DB_URL: jdbc:mysql://127.0.0.1:3306/medsinc?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
       MEDSINC_DB_USER: root
       MEDSINC_DB_PASSWORD: medsinc_ci_root
-      MEDSINC_BACKUP_DIR: ${{ runner.temp }}/medsinc-backups
+      MEDSINC_BACKUP_DIR: /tmp/medsinc-backups
     steps:
       - name: Checkout
         uses: actions/checkout@v4
