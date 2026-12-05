@@ -54,6 +54,19 @@ public class ConsultaJdbcRepository {
                 pacienteId, medicoId, data, hora, status);
     }
 
+
+    public boolean existeConflitoHorario(int pacienteId, int medicoId, Date data, Time hora) {
+        Integer total = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                  FROM consultas
+                 WHERE data_consulta = ?
+                   AND hora_consulta = ?
+                   AND status <> 'cancelada'
+                   AND (paciente_id = ? OR medico_id = ?)
+                """, Integer.class, data, hora, pacienteId, medicoId);
+        return total != null && total > 0;
+    }
+
     public boolean usuarioEhMedico(int usuarioId) {
         Integer total = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM usuarios WHERE usuario_id = ? AND perfil = 'medico'",
