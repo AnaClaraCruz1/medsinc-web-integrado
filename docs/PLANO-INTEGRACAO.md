@@ -31,7 +31,7 @@ Este documento distingue implementação de validação. Os testes manuais já a
 - [x] Etapa 8: páginas e fluxo demonstrativo conferidos manualmente.
 - [x] Etapa 9, primeira rodada: 21 testes aprovados antes das alterações dos módulos.
 - [x] Etapa 9, pacientes: 29 testes aprovados localmente e 11 verificações manuais aprovadas, incluindo cadastro fictício, CPF duplicado, validações, login e proteção após logout.
-- [x] CI do commit consolidado: JavaScript validado com `node --check`; 35 testes Maven aprovados, zero falhas/erros/ignorados, BUILD SUCCESS.
+- [x] CI do commit `0790a4aaf207e1c6a979bf24ac77af3f2d45fc99`: JavaScript validado com `node --check`; 36 testes Maven aprovados, zero falhas/erros/ignorados, BUILD SUCCESS. Evidência: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/45498427285
 - [ ] Executar uma única validação local consolidada de `mvn clean test`.
 - [ ] Executar smoke tests integrados de cada módulo com dados fictícios, incluindo permissões por perfil e token CSRF.
 - [ ] Verificar geração, conteúdo e restauração controlada do backup em banco de teste isolado.
