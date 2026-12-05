@@ -76,11 +76,11 @@ Fontes: https://github.com/AnaClaraCruz1/medsinc-refatorado/tree/atividade-7 e h
 ## Validação e situação da entrega
 - Integração concluída na branch `main` pelo PR nº 3, mesclado em 05/12/2026.
 - Suíte unitária executada no ZIP extraído no Windows em 05/12/2026: 54 testes, zero falhas, zero erros e zero ignorados; `BUILD SUCCESS`, Java 24.0.2.
-- CI de validação integrada no PR nº 4: MySQL 8.4 descartável, esquema oficial criado do zero, migração incremental aplicada e fixtures fictícias carregadas; validação sintática JavaScript aprovada; 54 testes unitários e 9 testes de integração, todos aprovados. [Execução #78](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47576822694).
+- CI de validação integrada no PR nº 4, já mesclado na `main`: MySQL 8.4 descartável, esquema oficial criado do zero, migração incremental aplicada e fixtures fictícias carregadas; validação sintática JavaScript aprovada; 54 testes unitários e 9 testes de integração, todos aprovados. [Execução #86 pós-merge](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948) (sucesso; commit `421a1f759c6d53fdbc3a36d4c5ce14cd0a556025`).
 - Os testes de integração verificam conexão/esquema, cadastro e listagem JDBC de consultas, conflitos por paciente e médico, cancelamento, alteração de status, perfil médico, geração do arquivo SQL de backup e concorrência de agendamento.
 - Testes manuais informados pela autora: consultas (incluindo rejeição de agendamento passado e alteração administrativa de status), estoque, histórico médico, usuários e relatórios.
 - Backup local gerado e localizado em 05/12/2026: `medsinc-backup-20261205-183408.sql`, 43.346 bytes, em `medsinc-auditoria/backups`. A autora informou que os dados de teste são fictícios. O arquivo permanece fora do GitHub e do ZIP.
-- A geração do backup também foi exercitada na CI em diretório temporário. A restauração não foi testada e não é apresentada como requisito concluído; isso não invalida a existência nem a geração do arquivo.
+- A geração do backup também foi exercitada na CI em diretório temporário. A CI confirmou a geração e a inspeção do arquivo SQL. A restauração do dump não foi executada; essa distinção é mantida para não declarar um procedimento que não foi realizado.
 
 ## Como obter o pacote acadêmico
 1. Abra o repositório e confirme a branch `main`.
