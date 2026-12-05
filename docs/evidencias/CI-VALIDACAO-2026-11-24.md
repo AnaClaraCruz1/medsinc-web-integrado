@@ -67,3 +67,11 @@ Na execução #38, os resumos de etapas confirmam sucesso em checkout, configura
 
 Esta evidência comprova as execuções automatizadas listadas e registra somente os testes manuais efetivamente confirmados pela usuária. Não substitui a validação dos demais módulos, permissões de todos os perfis, CSRF e geração/restauração de backup. Esses itens permanecem no plano de integração até sua execução e registro.
 
+
+
+## Validação manual complementar — 05/12/2026
+
+- [x] A usuária confirmou a conferência dos módulos Histórico médico, Usuários e Relatórios.
+- [x] A usuária confirmou a geração do backup SQL `medsinc-backup-20261205-183408.sql`, com 43.346 bytes, localizado em `medsinc-auditoria/backups` (listagem do PowerShell fornecida em conversa).
+- [ ] A restauração do backup em banco de teste isolado não foi executada nem comprovada; a existência do arquivo não substitui esse teste.
+- [ ] O backup contém potencialmente dados pessoais e hashes de senha e, por isso, não deve ser versionado nem incluído no pacote acadêmico.
