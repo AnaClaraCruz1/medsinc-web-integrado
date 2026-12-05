@@ -84,10 +84,14 @@ public class ConsultaService {
         if (!repository.usuarioEhMedico(dados.medicoId())) {
             throw new IllegalArgumentException("O profissional selecionado não possui perfil médico.");
         }
-        if (!"cancelada".equals(status)
-                && repository.existeConflitoHorario(dados.pacienteId(), dados.medicoId(),
-                        Date.valueOf(dados.data()), Time.valueOf(dados.hora()))) {
-            throw new IllegalArgumentException("Já existe consulta ativa para este paciente ou médico nesse horário.");
+        if (!"cancelada".equals(status)) {
+            // O bloqueio das linhas do paciente e do médico serializa cadastros
+            // concorrentes antes da consulta de conflito e do INSERT.
+            repository.bloquearRecursosAgendamento(dados.pacienteId(), dados.medicoId());
+            if (repository.existeConflitoHorario(dados.pacienteId(), dados.medicoId(),
+                    Date.valueOf(dados.data()), Time.valueOf(dados.hora()))) {
+                throw new IllegalArgumentException("Já existe consulta ativa para este paciente ou médico nesse horário.");
+            }
         }
         repository.inserir(
                 dados.pacienteId(),
