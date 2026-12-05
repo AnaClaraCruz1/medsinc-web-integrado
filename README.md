@@ -68,9 +68,13 @@ A migração incremental adicionou CPF, nascimento, telefone, e-mail e convênio
 
 Fontes: https://github.com/AnaClaraCruz1/medsinc-refatorado/tree/atividade-7 e https://github.com/AnaClaraCruz1/medsinc-web.
 
-## Validação
-Antes das últimas implementações, a execução local registrada em 24/11/2026 teve 21 testes aprovados, servidor Spring Boot iniciado na porta 8080 e fluxo de pacientes validado manualmente. Os novos módulos ainda aguardam a validação consolidada no ambiente local.
+## Validação e situação da entrega
+- CI principal: 36 testes Maven, zero falhas, erros ou ignorados; validação sintática dos dois arquivos JavaScript aprovada. [Execução](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/45498427285).
+- As duas atualizações documentais mais recentes também passaram no workflow completo: [execução #37](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550621173) e [execução #38](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550624552).
+- As validações locais anteriores de pacientes foram aprovadas: 29 testes automatizados e 11 verificações manuais, conforme o plano de integração.
+- **Ainda falta a rodada local consolidada da versão final**, conectada ao MySQL, além dos smoke tests dos módulos integrados, verificação controlada de backup e evidências finais. A CI não substitui essas verificações.
+- Bugtracking: Issues #1 e #2 corrigidas e encerradas; nenhuma issue aberta na consulta de 05/12/2026.
 
-O repositório contém workflow GitHub Actions para validar sintaxe JavaScript e executar `mvn clean test` em Java 17. A conclusão da etapa exige CI verde, execução local integrada, evidências reais, registro e correção de defeitos encontrados e preparação do ZIP final.
+A edição e exclusão de pacientes não fazem parte do escopo desta entrega, para evitar operações destrutivas em registros clínicos sem regras específicas de integridade.
 
-Use somente dados fictícios nas capturas e nos arquivos de entrega.
+Use somente dados fictícios nas capturas e nos arquivos de entrega. Não inclua dumps, arquivos de backup, credenciais ou dados pessoais no ZIP final.
