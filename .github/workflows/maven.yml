@@ -15,7 +15,6 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: medsinc_ci_root
-          MYSQL_DATABASE: medsinc
         ports:
           - 3306:3306
         options: >-
