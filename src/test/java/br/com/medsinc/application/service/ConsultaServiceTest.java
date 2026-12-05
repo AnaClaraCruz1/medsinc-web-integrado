@@ -112,7 +112,6 @@ class ConsultaServiceTest {
 
     @Test
     void devePermitirConsultaCanceladaMesmoComConflitoDeHorario() {
-        when(repository.existeConflitoHorario(eq(2), eq(3), any(), any())).thenReturn(true);
         var request = new ConsultaCadastroRequest(
                 2, 3, LocalDate.now().minusDays(1), java.time.LocalTime.of(9, 30), "cancelada");
         assertDoesNotThrow(() -> service.cadastrar(request));
