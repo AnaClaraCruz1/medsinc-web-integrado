@@ -67,6 +67,26 @@ public class ConsultaJdbcRepository {
         return total != null && total > 0;
     }
 
+    public ConsultaStatus buscarStatus(int consultaId) {
+        List<ConsultaStatus> registros = jdbcTemplate.query(
+                "SELECT data_consulta, hora_consulta, status FROM consultas WHERE consulta_id = ?",
+                (rs, rowNum) -> new ConsultaStatus(
+                        rs.getDate("data_consulta").toLocalDate(),
+                        rs.getTime("hora_consulta").toLocalTime(),
+                        rs.getString("status")),
+                consultaId);
+        return registros.isEmpty() ? null : registros.get(0);
+    }
+
+    public int atualizarStatusSeAgendada(int consultaId, String status) {
+        return jdbcTemplate.update(
+                "UPDATE consultas SET status = ? WHERE consulta_id = ? AND COALESCE(status, 'agendada') = 'agendada'",
+                status, consultaId);
+    }
+
+    public record ConsultaStatus(java.time.LocalDate data, java.time.LocalTime hora, String status) {
+    }
+
     public boolean usuarioEhMedico(int usuarioId) {
         Integer total = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM usuarios WHERE usuario_id = ? AND perfil = 'medico'",
