@@ -55,7 +55,7 @@ Esta é uma implementação acadêmica. Antes de produção, ainda são necessá
 | Relatórios | Indicadores calculados no MySQL e registro de relatórios |
 | Backups | Geração de arquivo SQL de dados no servidor e histórico no MySQL |
 
-O backup é um arquivo SQL de dados e pressupõe que o esquema do projeto já exista no banco de destino. O arquivo contém dados pessoais e hashes de senha: mantenha-o em diretório protegido, não o publique no GitHub e não o inclua no ZIP acadêmico. O script de esquema e a migração estão em `docs/banco-de-dados` e `src/main/resources/db/migration`.
+O backup é um arquivo SQL de dados e pressupõe que o esquema do projeto já exista no banco de destino. Mantenha-o em diretório protegido, não o publique no GitHub e não o inclua no ZIP acadêmico. O script de esquema e a migração estão em `docs/banco-de-dados` e `src/main/resources/db/migration`.
 
 ## Pacientes e banco legado
 A migração incremental adicionou CPF, nascimento, telefone, e-mail e convênio sem remover as colunas legadas nem os registros existentes. Registros antigos podem permanecer sem CPF. CPF é normalizado e protegido por índice único; não há validação matemática dos dígitos verificadores, conforme decisão funcional. O ID do usuário responsável vem da sessão, nunca do navegador.
@@ -69,15 +69,18 @@ A migração incremental adicionou CPF, nascimento, telefone, e-mail e convênio
 Fontes: https://github.com/AnaClaraCruz1/medsinc-refatorado/tree/atividade-7 e https://github.com/AnaClaraCruz1/medsinc-web.
 
 ## Validação e situação da entrega
-- CI principal anterior: 36 testes Maven, zero falhas, erros ou ignorados; validação sintática dos dois arquivos JavaScript aprovada. [Execução](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/45498427285).
-- As atualizações documentais anteriores também passaram no workflow completo: [execução #37](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550621173) e [execução #38](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550624552).
-- CI da auditoria e da funcionalidade de alteração de status: 54 testes Maven, zero falhas, erros ou ignorados; verificação sintática JavaScript aprovada. [Execução](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47568486098).
-- Validação local confirmada pela usuária em 05/12/2026: clone atualizado, pacote gerado e Spring Boot iniciado; rejeição de consulta agendada com data passada e alteração de status de consulta agendada pela interface administrativa testadas no navegador.
-- Em 05/12/2026, a usuária confirmou os smoke tests manuais dos módulos Histórico médico, Usuários e Relatórios, além dos testes anteriores de consultas e estoque. A usuária confirmou a geração e localização de `medsinc-backup-20261205-183408.sql` (43.346 bytes) em `medsinc-auditoria/backups`, fora da pasta da versão estável e ignorado pelo Git. A restauração em banco isolado ainda não foi testada. A CI não substitui essas verificações.
-- Permanecem pendentes a conferência do arquivo de backup e restauração isolada, a revisão das evidências locais e a preparação do ZIP acadêmico sem dados pessoais, credenciais ou backups.
-- Bugtracking: Issues #1 e #2 corrigidas e encerradas; nenhuma issue aberta na consulta de 05/12/2026.
-- A revisão de auditoria está na branch `auditoria-regras-validacao`; a integração na `main` depende da revisão e aprovação final do PR nº 3.
+- Integração concluída na branch `main` pelo PR nº 3, mesclado em 05/12/2026. [PR nº 3](https://github.com/AnaClaraCruz1/medsinc-web-integrado/pull/3).
+- CI pós-merge aprovada: execução #67, conclusão `success`. [GitHub Actions](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47572874605).
+- A suíte executada no pacote extraído no Windows em 05/12/2026: 54 testes, zero falhas, zero erros e zero ignorados; `BUILD SUCCESS`, Java 24.0.2.
+- Testes manuais informados: consultas (incluindo rejeição de agendamento passado e alteração administrativa de status), estoque, histórico médico, usuários e relatórios.
+- Backup local gerado e localizado em 05/12/2026: `medsinc-backup-20261205-183408.sql`, 43.346 bytes, em `medsinc-auditoria/backups`. A usuária informou que os dados de teste são fictícios. O arquivo não foi enviado ao GitHub.
+- **Limitação registrada:** a restauração do backup em banco isolado ainda não foi executada. A existência do arquivo não comprova sua restauração. Não restaurar sobre o banco principal.
+- Issues #1 e #2 corrigidas e encerradas; nenhuma issue aberta na consulta de 05/12/2026.
+
+## Como obter o pacote acadêmico
+1. Abra o repositório e confirme que está na branch `main`.
+2. Clique em **Code → Download ZIP** ou use o [ZIP direto da branch principal](https://github.com/AnaClaraCruz1/medsinc-web-integrado/archive/refs/heads/main.zip).
+3. Extraia e confira se o pacote contém o código-fonte e a documentação.
+4. Não acrescente arquivos `.env`, senhas, diretórios `target` gerados localmente ou dumps SQL. Mesmo com dados fictícios, o dump não é necessário para compilar e testar o projeto; mantenha-o separado.
 
 A edição e exclusão de pacientes não fazem parte do escopo desta entrega, para evitar operações destrutivas em registros clínicos sem regras específicas de integridade.
-
-Use somente dados fictícios nas capturas e nos arquivos de entrega. Não inclua dumps, arquivos de backup, credenciais ou dados pessoais no ZIP final.
