@@ -2,7 +2,7 @@ name: Build and test
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "validacao-integrada-mysql" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
@@ -10,6 +10,24 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: medsinc_ci_root
+          MYSQL_DATABASE: medsinc
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pmedsinc_ci_root"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      MEDSINC_DB_URL: jdbc:mysql://127.0.0.1:3306/medsinc?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      MEDSINC_DB_USER: root
+      MEDSINC_DB_PASSWORD: medsinc_ci_root
+      MEDSINC_BACKUP_DIR: ${{ runner.temp }}/medsinc-backups
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,5 +45,16 @@ jobs:
         run: |
           node --check src/main/resources/static/assets/js/app.js
           node --check src/main/resources/static/assets/js/modules.js
-      - name: Run Maven tests
-        run: mvn --batch-mode --no-transfer-progress clean test
+      - name: Prepare isolated MySQL schema and fictitious fixtures
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mysql-client
+          for attempt in {1..30}; do
+            mysqladmin ping -h 127.0.0.1 -uroot -p"$MEDSINC_DB_PASSWORD" --silent && break
+            sleep 2
+          done
+          mysql -h 127.0.0.1 -uroot -p"$MEDSINC_DB_PASSWORD" < docs/banco-de-dados/medsinc_schema_etapa6.sql
+          mysql -h 127.0.0.1 -uroot -p"$MEDSINC_DB_PASSWORD" medsinc < src/main/resources/db/migration/V1__ampliar_dados_paciente.sql
+          mysql -h 127.0.0.1 -uroot -p"$MEDSINC_DB_PASSWORD" medsinc < src/test/resources/db/medsinc-ci-fixtures.sql
+      - name: Run unit and MySQL integration tests
+        run: mvn --batch-mode --no-transfer-progress -Pintegration clean verify
