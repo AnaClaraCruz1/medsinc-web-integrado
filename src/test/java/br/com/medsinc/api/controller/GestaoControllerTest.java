@@ -40,7 +40,7 @@ class GestaoControllerTest {
         var body = new GestaoController.HistoricoRequest(
                 10, 99, LocalDate.now().minusDays(1), "Evolução clínica");
 
-        assertEquals(HttpStatus.CREATED, controller.criarHistorico(body, request).getStatusCode());
+        assertEquals(201, controller.criarHistorico(body, request).getStatusCode().value());
         verify(repository).inserirHistorico(eq(10), eq(7), eq("Evolução clínica"), any(Date.class));
         verify(repository, never()).inserirHistorico(eq(10), eq(99), anyString(), any(Date.class));
     }
