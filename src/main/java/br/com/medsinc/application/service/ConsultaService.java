@@ -56,8 +56,9 @@ public class ConsultaService {
         if (!repository.usuarioEhMedico(dados.medicoId())) {
             throw new IllegalArgumentException("O profissional selecionado não possui perfil médico.");
         }
-        if (repository.existeConflitoHorario(dados.pacienteId(), dados.medicoId(),
-                Date.valueOf(dados.data()), Time.valueOf(dados.hora()))) {
+        if (!"cancelada".equals(status)
+                && repository.existeConflitoHorario(dados.pacienteId(), dados.medicoId(),
+                        Date.valueOf(dados.data()), Time.valueOf(dados.hora()))) {
             throw new IllegalArgumentException("Já existe consulta ativa para este paciente ou médico nesse horário.");
         }
         repository.inserir(
