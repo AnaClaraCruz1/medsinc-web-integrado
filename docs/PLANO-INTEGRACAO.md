@@ -34,10 +34,14 @@ Este documento distingue implementação de validação. Os testes manuais já a
 - [x] CI do commit `0790a4aaf207e1c6a979bf24ac77af3f2d45fc99`: JavaScript validado com `node --check`; 36 testes Maven aprovados, zero falhas/erros/ignorados, BUILD SUCCESS. Evidência: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/45498427285
 - [x] CI da atualização documental — execução #37, commit `d3fa3c5bc348eba8ca19566d3ca1aad997dbf447`: workflow concluído com sucesso. https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550621173
 - [x] CI da versão documental mais recente — execução #38, commit `72f5b8c24733793837669ad8d9fcaf2d6562cbfb`: etapas de checkout, configuração Java 17, Node.js, validação sintática JavaScript e testes Maven concluídas com sucesso. https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550624552
-- [ ] Executar uma única validação local consolidada de `mvn clean test` na versão final.
-- [ ] Executar smoke tests integrados de cada módulo com dados fictícios, incluindo permissões por perfil e token CSRF.
-- [ ] Verificar geração, conteúdo e restauração controlada do backup em banco de teste isolado.
-- [ ] Conferir se a base local preserva os 16 registros antigos e o paciente fictício ID 20 usado nas evidências.
+- [x] Atualizar o clone com `git pull`, gerar o pacote local e iniciar o Spring Boot na versão final; a usuária confirmou a conclusão dessa sequência em 05/12/2026. O log detalhado do Maven não foi anexado à conversa.
+- [x] Validar manualmente no navegador a rejeição de consulta agendada com data passada, conforme confirmação anterior da usuária.
+- [x] Validar manualmente no navegador a nova ação administrativa de alteração de status de consulta agendada; a usuária confirmou que o teste funcionou em 05/12/2026.
+- [x] Smoke tests manuais informados pela usuária em 05/12/2026: histórico médico, usuários e relatórios abriram/funcionaram conforme conferência realizada. Não foram alterados registros nesses módulos.
+- [x] A usuária acionou a opção de geração de backup na interface em 05/12/2026.
+- [x] Confirmar geração e localização do arquivo SQL em 05/12/2026: `medsinc-auditoria/backups/medsinc-backup-20261205-183408.sql` (43.346 bytes, conforme listagem do PowerShell enviada pela usuária). O arquivo está fora da pasta da versão estável e a pasta `/backups/` é ignorada pelo Git.
+- [ ] Verificar conteúdo e restauração controlada do backup em banco de teste isolado. A existência do arquivo não comprova integridade lógica nem restauração.
+- [ ] Conferir evidência de preservação dos registros existentes sem executar alterações destrutivas no banco local.
 - [ ] Preparar evidências finais de testes locais e versionamento.
 - [ ] Preparar ZIP final sem dumps, backups, senhas ou dados pessoais.
 
