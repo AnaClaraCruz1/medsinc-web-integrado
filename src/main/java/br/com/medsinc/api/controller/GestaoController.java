@@ -65,15 +65,18 @@ public class GestaoController {
 
     @PostMapping("/historicos")
     public ResponseEntity<Void> criarHistorico(@RequestBody HistoricoRequest body, HttpServletRequest req) {
-        exigirPerfil(req, "administrador", "medico");
+        int usuario = exigirPerfil(req, "administrador", "medico");
         if (body.pacienteId() == null || body.pacienteId() <= 0 || body.medicoId() == null || body.medicoId() <= 0)
             throw erro(HttpStatus.BAD_REQUEST, "Selecione paciente e profissional.");
-        if (!repository.usuarioEhMedico(body.medicoId()))
+        HttpSession sessao = req.getSession(false);
+        int medicoResponsavel = "medico".equals(sessao.getAttribute("usuarioPerfil"))
+                ? usuario : body.medicoId();
+        if (!repository.usuarioEhMedico(medicoResponsavel))
             throw erro(HttpStatus.BAD_REQUEST, "O profissional selecionado não possui perfil médico.");
         validarTexto(body.descricao(), "Descrição", 10000);
         if (body.data() == null || body.data().isAfter(java.time.LocalDate.now()))
             throw erro(HttpStatus.BAD_REQUEST, "Informe uma data válida, não futura.");
-        try { repository.inserirHistorico(body.pacienteId(), body.medicoId(), body.descricao().trim(), Date.valueOf(body.data())); }
+        try { repository.inserirHistorico(body.pacienteId(), medicoResponsavel, body.descricao().trim(), Date.valueOf(body.data())); }
         catch (org.springframework.dao.DataIntegrityViolationException ex) { throw erro(HttpStatus.BAD_REQUEST, "Paciente ou profissional não encontrado."); }
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
