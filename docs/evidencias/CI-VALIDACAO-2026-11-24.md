@@ -41,6 +41,22 @@ As duas alterações documentais subsequentes também dispararam o workflow comp
 
 Na execução #38, os resumos de etapas confirmam sucesso em checkout, configuração do JDK 17, configuração do Node.js, validação sintática JavaScript e execução dos testes Maven. A contagem detalhada de 36 testes acima corresponde à execução principal #45498427285; não se atribui uma contagem específica às execuções documentais sem consultar seus logs detalhados.
 
+## CI da auditoria e da alteração de status — 05/12/2026
+
+- Execução: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47568486098
+- Commit validado: `703eebb632af8c40604efe103e2e7bdf543ff774`
+- Resultado: `success`.
+- Ambiente: Java 17, Node.js, validação sintática JavaScript e Maven.
+- Testes Maven: 54 executados, 0 falhas, 0 erros e 0 ignorados; `BUILD SUCCESS`.
+- A suíte inclui testes adicionais para regras de datas/conflitos, alteração de status e autorização do endpoint de status.
+
+## Validação manual informada pela usuária — 05/12/2026
+
+- [x] A usuária confirmou que a aplicação iniciou no ambiente local e que conseguiu acessar a tela administrativa.
+- [x] A usuária confirmou que a ação de alteração de status funcionou no navegador e marcou o item correspondente no checklist da conversa.
+- [x] A rejeição de consulta agendada com data passada já havia sido testada manualmente e confirmada em conversa anterior.
+- Limite: esta confirmação cobre os fluxos acima. Não comprova smoke tests de todos os módulos, permissões de todos os perfis, nem geração/restauração de backup.
+
 ## Bugtracking
 
 - Issue #1 — https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/1 — falha de compilação no serviço de backup; corrigida e encerrada.
@@ -49,5 +65,5 @@ Na execução #38, os resumos de etapas confirmam sucesso em checkout, configura
 
 ## Limite desta evidência
 
-Esta evidência comprova compilação, testes automatizados e sintaxe dos arquivos JavaScript no ambiente da CI. Não substitui a execução local conectada ao MySQL nem os testes manuais de interface, permissões, CSRF e geração/restauração de backup. Esses itens permanecem no plano de integração até sua execução e registro.
+Esta evidência comprova as execuções automatizadas listadas e registra somente os testes manuais efetivamente confirmados pela usuária. Não substitui a validação dos demais módulos, permissões de todos os perfis, CSRF e geração/restauração de backup. Esses itens permanecem no plano de integração até sua execução e registro.
 
