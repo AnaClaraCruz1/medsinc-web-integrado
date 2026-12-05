@@ -54,6 +54,26 @@ public class ConsultaJdbcRepository {
                 pacienteId, medicoId, data, hora, status);
     }
 
+    /**
+     * Serializa agendamentos que compartilham paciente ou médico.
+     * Deve ser chamado dentro da transação de cadastro: os bloqueios FOR UPDATE
+     * permanecem ativos até a verificação de conflito e o INSERT serem concluídos.
+     */
+    public void bloquearRecursosAgendamento(int pacienteId, int medicoId) {
+        List<Integer> pacientes = jdbcTemplate.query(
+                "SELECT paciente_id FROM pacientes WHERE paciente_id = ? FOR UPDATE",
+                (rs, rowNum) -> rs.getInt(1), pacienteId);
+        if (pacientes.isEmpty()) {
+            throw new IllegalArgumentException("Paciente não encontrado.");
+        }
+
+        List<Integer> medicos = jdbcTemplate.query(
+                "SELECT usuario_id FROM usuarios WHERE usuario_id = ? AND perfil = 'medico' FOR UPDATE",
+                (rs, rowNum) -> rs.getInt(1), medicoId);
+        if (medicos.isEmpty()) {
+            throw new IllegalArgumentException("O profissional selecionado não possui perfil médico.");
+        }
+    }
 
     public boolean existeConflitoHorario(int pacienteId, int medicoId, Date data, Time hora) {
         Integer total = jdbcTemplate.queryForObject("""
