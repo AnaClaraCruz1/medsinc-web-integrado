@@ -25,8 +25,8 @@ class ConsultaControllerTest {
     @BeforeEach
     void setUp() {
         controller = new ConsultaController(service);
-        when(request.getSession(false)).thenReturn(session);
-        when(session.getAttribute("usuarioId")).thenReturn(1);
+        lenient().when(request.getSession(false)).thenReturn(session);
+        lenient().when(session.getAttribute("usuarioId")).thenReturn(1);
     }
 
     @Test
