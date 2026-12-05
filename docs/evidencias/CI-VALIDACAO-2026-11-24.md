@@ -1,77 +1,56 @@
-# Evidência de validação automatizada — atualização em 05/12/2026
+# Evidências de testes, correções e versionamento — MEDSiNC
 
-## Execução principal com relatório detalhado
+Atualizado em 05/12/2026 após o merge do PR nº 4 na branch `main`.
 
-- Workflow: Build and test
-- Execução: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/45498427285
-- Commit validado: `0790a4aaf207e1c6a979bf24ac77af3f2d45fc99`
-- Ambiente: Ubuntu, Temurin Java 17 e Node.js 22
-- Resultado: sucesso
+## Estado da versão entregue
 
-### Etapas executadas
-1. Checkout do repositório.
-2. Configuração do JDK 17.
-3. Configuração do Node.js 22.
-4. Verificação sintática de `src/main/resources/static/assets/js/app.js` com `node --check`.
-5. Verificação sintática de `src/main/resources/static/assets/js/modules.js` com `node --check`.
-6. Execução de `mvn --batch-mode --no-transfer-progress clean test`.
+- Repositório: https://github.com/AnaClaraCruz1/medsinc-web-integrado
+- Branch: `main`.
+- Commit de integração funcional: `421a1f759c6d53fdbc3a36d4c5ce14cd0a556025`.
+- PR nº 3: integração principal.
+- PR nº 4: integração MySQL, testes de integração e proteção transacional de agendamentos; mesclado na `main`.
 
-### Resultado dos testes
-- Testes executados: 36
-- Falhas: 0
-- Erros: 0
-- Ignorados: 0
-- Build: `BUILD SUCCESS`
+## Testes automatizados
 
-Distribuição registrada:
-- AutenticacaoWebServiceTest: 4
-- PacienteConsultaServiceTest: 4
-- ConsultaServiceTest: 7
-- PacienteCadastroServiceTest: 4
-- ConsultaTest: 4
-- PacienteTest: 5
-- ItemEstoqueTest: 8
+### Execução local no ZIP
+- Windows, Java 24.0.2.
+- 54 testes unitários: 0 falhas, 0 erros e 0 ignorados.
+- Resultado: `BUILD SUCCESS`.
 
-## Revalidação após atualização da documentação
+### CI integrada com MySQL
+- Execução pré-merge #84: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577140199
+- Resultado: 54 testes unitários + 9 testes de integração MySQL = 63 testes; 0 falhas, 0 erros e 0 ignorados.
+- MySQL 8.4 descartável; esquema oficial criado; migração incremental aplicada; fixtures fictícias carregadas.
+- `app.js` e `modules.js` aprovados em validação sintática.
+- Cenários integrados: conexão e esquema, cadastro/listagem JDBC de consultas, conflito por paciente, conflito por médico, cancelamento que libera horário, alteração de status persistida, perfil médico, geração/inspeção de SQL de backup e concorrência entre duas transações para o mesmo paciente/horário (uma aceita).
 
-As duas alterações documentais subsequentes também dispararam o workflow completo `Build and test`. Ambas as execuções terminaram com conclusão `success`:
+### CI após merge
+- Execução #86 na `main`: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948
+- Commit: `421a1f759c6d53fdbc3a36d4c5ce14cd0a556025`.
+- Resultado: `success`; preparação do MySQL, JDK 17, Node.js, validação sintática JavaScript e etapa de testes concluídas com sucesso.
 
-- Execução #37, commit `d3fa3c5bc348eba8ca19566d3ca1aad997dbf447`: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550621173
-- Execução #38, commit `72f5b8c24733793837669ad8d9fcaf2d6562cbfb`: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550624552
+## Testes manuais confirmados pela autora
 
-Na execução #38, os resumos de etapas confirmam sucesso em checkout, configuração do JDK 17, configuração do Node.js, validação sintática JavaScript e execução dos testes Maven. A contagem detalhada de 36 testes acima corresponde à execução principal #45498427285; não se atribui uma contagem específica às execuções documentais sem consultar seus logs detalhados.
+- [x] Aplicação iniciada localmente e acesso à área administrativa.
+- [x] Consultas: rejeição de agendamento com data passada e alteração administrativa de status.
+- [x] Estoque.
+- [x] Histórico médico.
+- [x] Usuários.
+- [x] Relatórios.
+- [x] Geração do backup SQL local `medsinc-backup-20261205-183408.sql`, 43.346 bytes, localizado em `medsinc-auditoria/backups`.
+- Os testes manuais acima são registros da confirmação da autora; não devem ser confundidos com os testes automatizados da CI.
 
-## CI da auditoria e da alteração de status — 05/12/2026
+## Bugtracking e correções
 
-- Execução: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47568486098
-- Commit validado: `703eebb632af8c40604efe103e2e7bdf543ff774`
-- Resultado: `success`.
-- Ambiente: Java 17, Node.js, validação sintática JavaScript e Maven.
-- Testes Maven: 54 executados, 0 falhas, 0 erros e 0 ignorados; `BUILD SUCCESS`.
-- A suíte inclui testes adicionais para regras de datas/conflitos, alteração de status e autorização do endpoint de status.
+- [Issue #1 — tratar IOException na geração de backup](https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/1): correção aplicada, evidência de CI registrada e issue encerrada.
+- [Issue #2 — corrigir trecho Java no serviço de consultas](https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/2): correção aplicada, evidência de CI registrada e issue encerrada.
+- Ambas as issues estão fechadas.
+- A evolução e integração foram versionadas por commits e PRs nº 3 e nº 4, ambos incorporados à `main`.
 
-## Validação manual informada pela usuária — 05/12/2026
+## Observação específica sobre backup
 
-- [x] A usuária confirmou que a aplicação iniciou no ambiente local e que conseguiu acessar a tela administrativa.
-- [x] A usuária confirmou que a ação de alteração de status funcionou no navegador e marcou o item correspondente no checklist da conversa.
-- [x] A rejeição de consulta agendada com data passada já havia sido testada manualmente e confirmada em conversa anterior.
-- Limite: esta confirmação cobre os fluxos acima. Não comprova smoke tests de todos os módulos, permissões de todos os perfis, nem geração/restauração de backup.
+A geração do SQL foi exercitada localmente e em teste automatizado, que verificou existência e conteúdo do arquivo. A restauração do dump em outro banco não foi executada e, portanto, não é declarada como validada. O arquivo local permanece fora do GitHub e do ZIP acadêmico.
 
-## Bugtracking
+## Escopo acadêmico e produção
 
-- Issue #1 — https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/1 — falha de compilação no serviço de backup; corrigida e encerrada.
-- Issue #2 — https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/2 — trecho Java inválido no serviço de consultas; corrigido e encerrado.
-- Consulta em 05/12/2026: Issues #1 e #2 encerradas; nenhuma issue aberta.
-
-## Limite desta evidência
-
-Esta evidência comprova as execuções automatizadas listadas e registra somente os testes manuais efetivamente confirmados pela usuária. Não substitui a validação dos demais módulos, permissões de todos os perfis, CSRF e geração/restauração de backup. Esses itens permanecem no plano de integração até sua execução e registro.
-
-
-
-## Validação manual complementar — 05/12/2026
-
-- [x] A usuária confirmou a conferência dos módulos Histórico médico, Usuários e Relatórios.
-- [x] A usuária confirmou a geração do backup SQL `medsinc-backup-20261205-183408.sql`, com 43.346 bytes, localizado em `medsinc-auditoria/backups` (listagem do PowerShell fornecida em conversa).
-- [ ] A restauração do backup em banco de teste isolado não foi executada nem comprovada; a existência do arquivo não substitui esse teste.
-- [ ] O backup contém potencialmente dados pessoais e hashes de senha e, por isso, não deve ser versionado nem incluído no pacote acadêmico.
+A implementação atende ao escopo acadêmico registrado para a Etapa 9. Endurecimento adicional para produção (HTTPS/cookie Secure, limitação de tentativas, política de retenção e avaliação de segurança independente) é uma etapa operacional distinta, não um requisito pendente da entrega acadêmica.
