@@ -39,8 +39,8 @@ Este documento distingue implementação de validação. Os testes manuais já a
 - [x] Validar manualmente no navegador a nova ação administrativa de alteração de status de consulta agendada; a usuária confirmou que o teste funcionou em 05/12/2026.
 - [x] Smoke tests manuais informados pela usuária em 05/12/2026: histórico médico, usuários e relatórios abriram/funcionaram conforme conferência realizada. Não foram alterados registros nesses módulos.
 - [x] A usuária acionou a opção de geração de backup na interface em 05/12/2026.
-- [ ] Confirmar o caminho e a existência do arquivo SQL gerado no servidor; a usuária ainda não confirmou o local de gravação.
-- [ ] Verificar conteúdo e restauração controlada do backup em banco de teste isolado. O clique em gerar backup não comprova restauração nem isolamento do destino.
+- [x] Confirmar geração e localização do arquivo SQL em 05/12/2026: `medsinc-auditoria/backups/medsinc-backup-20261205-183408.sql` (43.346 bytes, conforme listagem do PowerShell enviada pela usuária). O arquivo está fora da pasta da versão estável e a pasta `/backups/` é ignorada pelo Git.
+- [ ] Verificar conteúdo e restauração controlada do backup em banco de teste isolado. A existência do arquivo não comprova integridade lógica nem restauração.
 - [ ] Conferir evidência de preservação dos registros existentes sem executar alterações destrutivas no banco local.
 - [ ] Preparar evidências finais de testes locais e versionamento.
 - [ ] Preparar ZIP final sem dumps, backups, senhas ou dados pessoais.
