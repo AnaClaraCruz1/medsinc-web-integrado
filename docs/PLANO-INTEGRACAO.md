@@ -1,63 +1,55 @@
 # Plano consolidado de integração — Etapa 9
 
-Este documento distingue implementação de validação. Os testes manuais já aprovados em pacientes não devem ser repetidos sem necessidade de regressão.
+Este documento separa implementação, testes automatizados e validações manuais. Os testes manuais já aprovados pela autora permanecem registrados e não precisam ser repetidos sem motivo de regressão.
 
 ## Fontes
 - Etapa 6 — https://github.com/AnaClaraCruz1/medsinc-refatorado
 - Etapa 7 — testes JUnit e plano de testes incorporados no projeto.
 - Etapa 8 — https://github.com/AnaClaraCruz1/medsinc-web
 
-## Implementação
-- [x] Criar projeto Maven Spring Boot.
-- [x] Incorporar interface da Etapa 8, modelos da Etapa 6 e testes JUnit da Etapa 7.
-- [x] Criar migração incremental de pacientes; aplicada no MySQL local e conferida pela usuária.
-- [x] Implementar autenticação por sessão, BCrypt e migração de senha legada após login válido.
-- [x] Implementar proteção CSRF por token de sessão para login e operações POST, PUT e DELETE.
-- [x] Implementar autorização por perfil para estoque, histórico, usuários, relatórios e backups.
-- [x] Implementar consulta, pesquisa e cadastro de pacientes via JDBC; ID do usuário responsável vem da sessão.
-- [x] Integrar tela de cadastro, consulta, login, logout e contador do painel.
-- [x] Implementar API JDBC de consultas e tela integrada, com relacionamento por IDs reais.
-- [x] Implementar estoque com listagem, cadastro, edição, exclusão e indicação de nível mínimo.
-- [x] Implementar histórico médico com listagem e cadastro relacionados a paciente e médico.
-- [x] Implementar gestão de usuários com listagem sem credenciais e cadastro com senha BCrypt.
-- [x] Implementar indicadores e registro de relatórios persistidos no MySQL.
-- [x] Implementar geração de backup SQL de dados no servidor e histórico de execução.
-- [x] Adicionar workflow GitHub Actions para validação de sintaxe JS e execução Maven.
-- [x] Delimitar edição/exclusão de pacientes fora do escopo desta entrega: não habilitar alterações destrutivas em registros clínicos sem regras e validação de integridade específicas.
+## Implementação concluída
+- [x] Projeto Maven Spring Boot e interface da Etapa 8 integrados com modelos da Etapa 6 e testes da Etapa 7.
+- [x] Migração incremental de pacientes, preservando colunas legadas e registros existentes.
+- [x] Autenticação por sessão, BCrypt e migração de senha legada após login válido.
+- [x] Proteção CSRF para métodos de escrita, incluindo POST, PUT, PATCH e DELETE.
+- [x] Autorização por perfil para estoque, histórico, usuários, relatórios e backups.
+- [x] Consulta, pesquisa e cadastro de pacientes via JDBC; usuário responsável obtido da sessão.
+- [x] Consultas com relacionamento por IDs reais, validação de datas/status, conflito por paciente ou médico e alteração administrativa de status.
+- [x] Estoque com listagem, cadastro, edição, exclusão e indicação de nível mínimo.
+- [x] Histórico médico, gestão de usuários, relatórios e geração de backup SQL.
+- [x] Workflow GitHub Actions com validação JavaScript, testes Maven e banco MySQL descartável.
+- [x] Bloqueios transacionais para serializar agendamentos concorrentes que compartilhem paciente ou médico.
 
-## Validação já realizada
-- [x] Etapa 6: cinco testes aprovados, conforme histórico do projeto.
-- [x] Etapa 7: 17 testes de domínio aprovados, conforme histórico do projeto.
+## Validação local e manual
+- [x] Etapa 6: cinco testes aprovados, conforme histórico.
+- [x] Etapa 7: 17 testes de domínio aprovados, conforme histórico.
 - [x] Etapa 8: páginas e fluxo demonstrativo conferidos manualmente.
-- [x] Etapa 9, primeira rodada: 21 testes aprovados antes das alterações dos módulos.
-- [x] Etapa 9, pacientes: 29 testes aprovados localmente e 11 verificações manuais aprovadas, incluindo cadastro fictício, CPF duplicado, validações, login e proteção após logout.
-- [x] CI do commit `0790a4aaf207e1c6a979bf24ac77af3f2d45fc99`: JavaScript validado com `node --check`; 36 testes Maven aprovados, zero falhas/erros/ignorados, BUILD SUCCESS. Evidência: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/45498427285
-- [x] CI da atualização documental — execução #37, commit `d3fa3c5bc348eba8ca19566d3ca1aad997dbf447`: workflow concluído com sucesso. https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550621173
-- [x] CI da versão documental mais recente — execução #38, commit `72f5b8c24733793837669ad8d9fcaf2d6562cbfb`: etapas de checkout, configuração Java 17, Node.js, validação sintática JavaScript e testes Maven concluídas com sucesso. https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550624552
-- [x] Atualizar o clone com `git pull`, gerar o pacote local e iniciar o Spring Boot na versão final; a usuária confirmou a conclusão dessa sequência em 05/12/2026. O log detalhado do Maven não foi anexado à conversa.
-- [x] Validar manualmente no navegador a rejeição de consulta agendada com data passada, conforme confirmação anterior da usuária.
-- [x] Validar manualmente no navegador a nova ação administrativa de alteração de status de consulta agendada; a usuária confirmou que o teste funcionou em 05/12/2026.
-- [x] Smoke tests manuais informados pela usuária em 05/12/2026: histórico médico, usuários e relatórios abriram/funcionaram conforme conferência realizada. Não foram alterados registros nesses módulos.
-- [x] A usuária acionou a opção de geração de backup na interface em 05/12/2026.
-- [x] Confirmar geração e localização do arquivo SQL em 05/12/2026: `medsinc-auditoria/backups/medsinc-backup-20261205-183408.sql` (43.346 bytes, conforme listagem do PowerShell enviada pela usuária). O arquivo está fora da pasta da versão estável e a pasta `/backups/` é ignorada pelo Git.
-- [ ] Verificar conteúdo e restauração controlada do backup em banco de teste isolado. A existência do arquivo não comprova integridade lógica nem restauração.
-- [ ] Conferir evidência de preservação dos registros existentes sem executar alterações destrutivas no banco local.
-- [ ] Preparar evidências finais de testes locais e versionamento.
-- [ ] Preparar ZIP final sem dumps, backups, senhas ou dados pessoais.
+- [x] Etapa 9: suíte Maven executada no ZIP extraído no Windows em 05/12/2026: 54 testes, zero falhas, zero erros, zero ignorados; BUILD SUCCESS com Java 24.0.2.
+- [x] A autora validou no navegador a rejeição de consulta agendada com data passada e a alteração administrativa do status de consulta.
+- [x] A autora confirmou os testes manuais de estoque, histórico médico, usuários e relatórios em 05/12/2026.
+- [x] A autora gerou e localizou o arquivo `medsinc-backup-20261205-183408.sql` (43.346 bytes) em `medsinc-auditoria/backups`. O arquivo permanece local e fora do GitHub/ZIP.
 
-## Bugtracking
-- [x] Issue #1: falha de compilação no serviço de backup corrigida e encerrada após CI verde.
-- [x] Issue #2: trecho Java inválido no serviço de consultas corrigido e encerrado após CI verde.
-- [x] Documentar a execução automatizada e as duas correções no relatório de evidências da CI.
-- [x] Conferir o bugtracking: Issues #1 e #2 encerradas; nenhuma issue aberta na consulta de 05/12/2026.
-- [ ] Registrar outros defeitos somente se forem reproduzidos durante a validação consolidada.
+## Validação automatizada integrada — PR nº 4
+- [x] Criar serviço MySQL 8.4 descartável no GitHub Actions.
+- [x] Criar banco e tabelas usando `docs/banco-de-dados/medsinc_schema_etapa6.sql`.
+- [x] Aplicar a migração incremental `V1__ampliar_dados_paciente.sql`.
+- [x] Carregar somente registros fictícios de CI, sem usar credenciais ou dados do banco local.
+- [x] Executar validação sintática de `app.js` e `modules.js`.
+- [x] Executar 54 testes unitários e 9 testes de integração MySQL: total de 63, zero falhas, zero erros e zero ignorados.
+- [x] Validar conexão e esquema migrado, cadastro/listagem JDBC, conflitos por paciente/médico, cancelamento, alteração de status e validação de perfil médico.
+- [x] Testar duas transações concorrentes tentando reservar o mesmo paciente e horário; exatamente uma foi aceita.
+- [x] Gerar backup SQL em diretório temporário e conferir existência e conteúdo do arquivo, sem tocar em banco principal e sem executar restauração.
+- [x] Execução #78 concluída com sucesso: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47576822694.
 
-## Segurança e entrega
-- [x] Dumps de banco e arquivos de backup excluídos da estratégia de versionamento/entrega.
-- [x] Senhas não retornadas na listagem de usuários; novas senhas armazenadas com BCrypt.
-- [x] Backup gravado em diretório do servidor configurável por `MEDSINC_BACKUP_DIR`.
-- [x] Conferir `.gitignore`: diretório `/backups/`, arquivos de ambiente e saídas de build estão excluídos.
-- [ ] Revisar evidências locais para garantir que não contenham dados pessoais, CPFs ou credenciais.
+## Backup e dados
+O arquivo local está gerado e armazenado fora do repositório. A CI também comprovou que o serviço consegue gerar um SQL não vazio com dados de teste. A restauração não foi executada e não é tratada como requisito para concluir a entrega acadêmica; não afirmar que a recuperação foi testada. O dump não deve ser enviado ao GitHub nem incluído no ZIP.
+
+## Segurança e escopo
+- [x] Dumps, backups, arquivos de ambiente e saídas de build excluídos da entrega versionada.
+- [x] Senhas não retornadas pela listagem de usuários; novas senhas armazenadas com BCrypt.
+- [x] Permissões por perfil e proteção CSRF nos métodos de escrita.
+- [x] Edição/exclusão de pacientes mantidas fora do escopo para evitar operações destrutivas sem regras específicas de integridade.
+- [ ] Hardening para produção (HTTPS/cookie Secure, limitação de tentativas, política de retenção e avaliação de segurança independente) permanece fora do escopo acadêmico.
 
 ## Regra de evidência
-Não marcar validação local, smoke tests ou restauração como concluídos apenas porque existem arquivos, endpoints ou CI verde. Cada item exige execução real ou evidência verificável.
+Não marcar restauração, validação manual ou cobertura de fluxo como concluídas sem execução real. Os testes unitários, os testes de integração com MySQL e os testes manuais da autora são evidências distintas e devem continuar identificados dessa forma.
