@@ -16,7 +16,8 @@
 - Integração MySQL: conexão e esquema migrado; cadastro/listagem de consultas; conflito de mesmo paciente; conflito de mesmo médico; cancelamento que libera o horário; alteração de status com persistência; validação de perfil médico; geração e inspeção do SQL de backup.
 - Concorrência: duas requisições simultâneas para o mesmo paciente e horário foram testadas em transações distintas; exatamente uma foi aceita.
 - Validação manual informada pela autora: fluxos de consulta, incluindo rejeição de agendamento passado e alteração administrativa de status; estoque; histórico médico; usuários; relatórios.
-- As correções e validações foram versionadas no histórico Git, com integração e revisão registradas nos PRs nº 3 e nº 4.
+- O bugtracking está registrado no GitHub: [Issue #1 — correção de IOException no serviço de backup](https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/1) e [Issue #2 — correção de trecho Java no serviço de consultas](https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/2), ambas encerradas após correção e evidência de CI.
+- As alterações e integrações foram versionadas no histórico Git, com PRs nº 3 e nº 4 mesclados na `main`.
 
 ## Consultas: regra e proteção
 Os fluxos manuais de consulta foram validados pela autora. O teste integrado adicional cobre o caso-limite de requisições simultâneas, com bloqueios transacionais de paciente e médico. A regra de conflito considera o mesmo dia e horário exatos; o modelo não possui duração para calcular sobreposição de intervalos.
