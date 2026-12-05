@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -58,6 +60,34 @@ public class ConsultaController {
                     HttpStatus.BAD_REQUEST,
                     "Paciente ou profissional não encontrado. Confira os dados selecionados.");
         }
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<Void> alterarStatus(
+            @PathVariable int id,
+            @RequestBody AlterarStatusRequest dados,
+            HttpServletRequest request) {
+        exigirAdministrador(request);
+        try {
+            service.alterarStatus(id, dados == null ? null : dados.status());
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
+        }
+    }
+
+    private void exigirAdministrador(HttpServletRequest request) {
+        HttpSession sessao = request.getSession(false);
+        if (sessao == null || !(sessao.getAttribute("usuarioId") instanceof Integer)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autenticação necessária.");
+        }
+        if (!"administrador".equals(sessao.getAttribute("usuarioPerfil"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Somente o perfil administrador pode alterar o status das consultas.");
+        }
+    }
+
+    public record AlterarStatusRequest(String status) {
     }
 
     private void exigirAutenticacao(HttpServletRequest request) {
