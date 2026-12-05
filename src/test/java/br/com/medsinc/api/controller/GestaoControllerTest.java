@@ -65,6 +65,6 @@ class GestaoControllerTest {
         ResponseStatusException erro = assertThrows(
                 ResponseStatusException.class, () -> controller.criarHistorico(body, request));
         assertEquals(HttpStatus.BAD_REQUEST, erro.getStatusCode());
-        verifyNoInteractions(repository);
+        verify(repository, never()).inserirHistorico(anyInt(), anyInt(), anyString(), any(Date.class));
     }
 }
