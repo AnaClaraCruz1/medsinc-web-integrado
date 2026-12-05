@@ -72,7 +72,7 @@ Fontes: https://github.com/AnaClaraCruz1/medsinc-refatorado/tree/atividade-7 e h
 - CI principal anterior: 36 testes Maven, zero falhas, erros ou ignorados; validação sintática dos dois arquivos JavaScript aprovada. [Execução](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/45498427285).
 - As atualizações documentais anteriores também passaram no workflow completo: [execução #37](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550621173) e [execução #38](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47550624552).
 - CI da auditoria e da funcionalidade de alteração de status: 54 testes Maven, zero falhas, erros ou ignorados; verificação sintática JavaScript aprovada. [Execução](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47568486098).
-- Validação manual confirmada pela usuária em 05/12/2026: rejeição de consulta agendada com data passada e alteração de status de consulta agendada pela interface administrativa.
+- Validação local confirmada pela usuária em 05/12/2026: clone atualizado, pacote gerado e Spring Boot iniciado; rejeição de consulta agendada com data passada e alteração de status de consulta agendada pela interface administrativa testadas no navegador.
 - A revisão final ainda deve concluir smoke tests dos demais módulos e perfis, verificação controlada de geração/restauração de backup, registro da saída local consolidada do Maven e preparação das evidências/ZIP acadêmico. A CI não substitui essas verificações.
 - Bugtracking: Issues #1 e #2 corrigidas e encerradas; nenhuma issue aberta na consulta de 05/12/2026.
 - A revisão de auditoria está na branch `auditoria-regras-validacao`; a integração na `main` depende da revisão e aprovação final do PR nº 3.
