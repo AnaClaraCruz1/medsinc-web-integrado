@@ -1,50 +1,64 @@
 # Plano de integração — Etapa 9
 
-## Fontes
-- Etapa 6: https://github.com/AnaClaraCruz1/medsinc-refatorado
-- Etapa 7: testes JUnit e plano de testes incorporados ao projeto.
-- Etapa 8: https://github.com/AnaClaraCruz1/medsinc-web.
+## Origem dos componentes
 
-## Implementação concluída
+- **Etapa 6:** estrutura Java e regras de negócio do projeto [medsinc-refatorado](https://github.com/AnaClaraCruz1/medsinc-refatorado).
+- **Etapa 7:** testes JUnit e plano de testes incorporados à evolução do projeto.
+- **Etapa 8:** interface web do projeto [medsinc-web](https://github.com/AnaClaraCruz1/medsinc-web).
 
-- [x] Projeto Maven com Spring Boot e interface web integrados.
-- [x] Banco MySQL conectado por JDBC.
-- [x] Migração incremental de pacientes, preservando dados legados.
-- [x] Autenticação, controle de sessão e permissões por perfil.
-- [x] Cadastro e consulta de pacientes.
-- [x] Agendamento e gerenciamento de consultas.
-- [x] Estoque.
-- [x] Histórico médico.
-- [x] Usuários.
-- [x] Relatórios.
-- [x] Geração de backup SQL.
-- [x] Testes automatizados e integração contínua.
+## Integração implementada
 
-## Validação local e manual
+A aplicação foi organizada como projeto Maven com Spring Boot, API REST e interface web servida pelo próprio sistema. A comunicação entre a interface e o back-end ocorre por endpoints JSON, e a persistência é realizada no MySQL por JDBC.
 
-- [x] Etapa 6: cinco testes aprovados, conforme histórico.
-- [x] Etapa 7: 17 testes de domínio aprovados, conforme histórico.
-- [x] Etapa 8: páginas e fluxo demonstrativo conferidos.
-- [x] Etapa 9: 54 testes unitários executados localmente no Windows com Java 24.0.2; zero falhas, erros ou ignorados.
-- [x] Aplicação iniciada localmente e conectada ao MySQL; autora confirmou funcionamento normal e validação dos fluxos em 05/12/2026.
-- [x] Consultas, estoque, histórico médico, usuários e relatórios validados manualmente pela autora.
-- [x] Geração local de backup SQL confirmada.
+Os módulos integrados incluem:
+
+- Autenticação, sessão e permissões por perfil.
+- Cadastro, consulta e pesquisa de pacientes.
+- Agendamento e gerenciamento de consultas.
+- Controle de estoque.
+- Histórico médico.
+- Gerenciamento de usuários.
+- Relatórios.
+- Geração de backup SQL.
+
+A migração incremental amplia os dados de pacientes sem remover as colunas anteriores ou descartar os registros legados.
+
+## Validação local e funcional
+
+- [x] Testes de domínio da Etapa 6 executados e aprovados, conforme histórico do projeto.
+- [x] Os 17 testes JUnit da Etapa 7 foram preservados e aprovados na etapa correspondente.
+- [x] Interface e fluxo web da Etapa 8 integrados à aplicação.
+- [x] Aplicação iniciada localmente no Windows e conectada ao MySQL.
+- [x] 54 testes unitários executados localmente com Java 24.0.2, sem falhas, erros ou testes ignorados.
+- [x] Fluxos de pacientes, consultas, estoque, histórico médico, usuários e relatórios conferidos manualmente.
+- [x] Autenticação, permissões, validações de dados, encerramento de sessão e proteção de rotas conferidos.
+- [x] Persistência confirmada por consulta direta aos registros no MySQL.
+- [x] Geração local de arquivo SQL de backup confirmada.
 
 ## Validação automatizada com MySQL
 
-- [x] MySQL 8.4 temporário configurado no GitHub Actions.
-- [x] Esquema criado pelo script `docs/banco-de-dados/medsinc_schema_etapa6.sql`.
-- [x] Migração `V1__ampliar_dados_paciente.sql` aplicada.
-- [x] 54 testes unitários e 9 testes de integração executados: 63 aprovados.
-- [x] Conexão, esquema, consultas, conflitos de agenda, cancelamento, status, perfil médico e backup testados.
-- [x] Concorrência de agendamentos testada com duas transações simultâneas.
+A integração contínua utiliza uma instância temporária do MySQL 8.4. O processo prepara o banco com o script do projeto, aplica a migração incremental e executa os testes automatizados.
+
+- [x] Preparação do esquema e aplicação da migração.
+- [x] 54 testes unitários aprovados.
+- [x] 9 testes de integração com MySQL aprovados.
+- [x] 63 testes aprovados no total.
+- [x] Conexão, esquema, persistência, consultas, conflitos de agenda, cancelamento, alteração de status e perfil médico verificados.
+- [x] Concorrência de agendamentos verificada com transações simultâneas.
+- [x] Geração de backup verificada.
 - [x] CI pré-merge #84: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577140199.
 - [x] CI pós-merge #86: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948.
 
-## Backup
+## Decisões de preservação dos registros
 
-A geração do arquivo SQL foi validada localmente e na CI. A restauração do dump em outro banco não foi executada. O arquivo de backup local não deve ser enviado ao GitHub nem incluído no ZIP acadêmico.
+O cadastro de pacientes e os registros de consultas são mantidos para preservar a continuidade das informações e a rastreabilidade dos atendimentos. Por essa razão, a interface não disponibiliza exclusão desses registros.
 
-## Entrega
+O acompanhamento das consultas ocorre por alteração de status — por exemplo, agendada, finalizada ou cancelada — sem apagar o registro original. A exclusão de itens de estoque permanece disponível conforme as regras do módulo.
 
-A implementação e os testes previstos para a entrega acadêmica foram concluídos. Não há pendência de validação da conexão MySQL.
+## Backup e dados
+
+A geração do arquivo SQL foi validada localmente e na integração contínua. O arquivo contém dados do banco e deve permanecer em local protegido, fora do GitHub e do pacote acadêmico. A validação desta etapa contempla a geração do arquivo, não um ensaio de restauração em outro banco.
+
+## Resultado
+
+A integração entre as etapas, a conexão local com MySQL, os fluxos funcionais verificados e a suíte automatizada estão concluídos e documentados. Os resultados das verificações manuais e automatizadas são apresentados separadamente para manter clara a origem de cada evidência.
