@@ -148,6 +148,19 @@ class MySqlIntegrationIT {
                 comando.execute("CREATE DATABASE `" + schemaDestino + "`");
             }
             try (var conexaoDestino = java.sql.DriverManager.getConnection(urlDestino, usuario, senha)) {
+                String estrutura = Files.readString(
+                        Path.of("docs/banco-de-dados/medsinc_schema_etapa6.sql"))
+                        .replaceFirst("(?is)CREATE DATABASE medsinc.*?;\\s*USE medsinc;\\s*", "");
+                org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
+                        conexaoDestino,
+                        new org.springframework.core.io.ByteArrayResource(
+                                estrutura.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+                String migracao = Files.readString(
+                        Path.of("src/main/resources/db/migration/V1__ampliar_dados_paciente.sql"));
+                org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
+                        conexaoDestino,
+                        new org.springframework.core.io.ByteArrayResource(
+                                migracao.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
                 org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
                         conexaoDestino,
                         new org.springframework.core.io.ByteArrayResource(
