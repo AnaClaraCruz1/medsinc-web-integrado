@@ -60,10 +60,10 @@ public class BackupBancoService {
                                     valores.add(literal(valor));
                                 }
                                 List<String> atualizacoes = nomes.stream()
-                                        .map(coluna -> coluna + "=VALUES(" + coluna + ")")
+                                        .map(coluna -> coluna + "=novo." + coluna)
                                         .toList();
                                 writer.write("INSERT INTO `" + tabela + "` (" + String.join(", ", nomes)
-                                        + ") VALUES (" + String.join(", ", valores) + ") ON DUPLICATE KEY UPDATE "
+                                        + ") VALUES (" + String.join(", ", valores) + ") AS novo ON DUPLICATE KEY UPDATE "
                                         + String.join(", ", atualizacoes) + ");\n");
                             }
                         }
