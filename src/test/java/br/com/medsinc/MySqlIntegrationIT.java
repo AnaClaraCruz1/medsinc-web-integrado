@@ -123,6 +123,61 @@ class MySqlIntegrationIT {
         assertTrue(sql.contains("Paciente Ficticio A"));
     }
 
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void restauraBackupEmSchemaTemporarioSemAlterarBancoOriginal(@TempDir Path diretorio) throws Exception {
+        String url = System.getenv("MEDSINC_DB_URL");
+        String usuario = System.getenv("MEDSINC_DB_USER");
+        String senha = System.getenv("MEDSINC_DB_PASSWORD");
+        assertNotNull(url, "MEDSINC_DB_URL deve estar configurada para o teste de restauração.");
+        assertNotNull(usuario, "MEDSINC_DB_USER deve estar configurada para o teste de restauração.");
+        assertNotNull(senha, "MEDSINC_DB_PASSWORD deve estar configurada para o teste de restauração.");
+
+        String schemaDestino = "medsinc_restore_" +
+                java.util.UUID.randomUUID().toString().replace("-", "");
+        String urlDestino = url.replaceFirst("/[^/?]+(?=\\?|$)", "/" + schemaDestino);
+        assertNotEquals(url, urlDestino, "A restauração deve usar um schema separado.");
+
+        Path arquivo = new BackupBancoService(jdbc, diretorio.toString()).gerarBackup();
+        Integer pacientesOrigem = jdbc.queryForObject("SELECT COUNT(*) FROM pacientes", Integer.class);
+        Integer usuariosOrigem = jdbc.queryForObject("SELECT COUNT(*) FROM usuarios", Integer.class);
+
+        try (var conexaoAdmin = java.sql.DriverManager.getConnection(url, usuario, senha)) {
+            try (var comando = conexaoAdmin.createStatement()) {
+                comando.execute("CREATE DATABASE `" + schemaDestino + "`");
+            }
+            try (var conexaoDestino = java.sql.DriverManager.getConnection(urlDestino, usuario, senha)) {
+                org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
+                        conexaoDestino,
+                        new org.springframework.core.io.ByteArrayResource(
+                                Files.readAllBytes(arquivo)));
+            }
+
+            try (var conexaoDestino = java.sql.DriverManager.getConnection(urlDestino, usuario, senha);
+                 var consulta = conexaoDestino.createStatement()) {
+                try (var resultado = consulta.executeQuery("SELECT COUNT(*) FROM pacientes")) {
+                    assertTrue(resultado.next());
+                    assertEquals(pacientesOrigem, resultado.getInt(1));
+                }
+                try (var resultado = consulta.executeQuery("SELECT COUNT(*) FROM usuarios")) {
+                    assertTrue(resultado.next());
+                    assertEquals(usuariosOrigem, resultado.getInt(1));
+                }
+                try (var resultado = consulta.executeQuery(
+                        "SELECT COUNT(*) FROM pacientes WHERE nome = 'Paciente Ficticio A'")) {
+                    assertTrue(resultado.next());
+                    assertEquals(1, resultado.getInt(1));
+                }
+            }
+        } finally {
+            try (var conexaoAdmin = java.sql.DriverManager.getConnection(url, usuario, senha);
+                 var comando = conexaoAdmin.createStatement()) {
+                comando.execute("DROP DATABASE IF EXISTS `" + schemaDestino + "`");
+            }
+        }
+    }
+
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void doisAgendamentosConcorrentesDoMesmoPacienteNaoConseguemReservarMesmoHorario() throws Exception {
