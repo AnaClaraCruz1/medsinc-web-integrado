@@ -19,7 +19,6 @@ Atualizado em 07/12/2026.
 
 ### Integração com MySQL no GitHub Actions
 
-- [Execução pré-merge #84](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577140199).
 - 54 testes unitários e 10 testes de integração MySQL: 64 testes aprovados.
 - MySQL 8.4 temporário; esquema criado pelo script do projeto e migração incremental aplicada.
 - [Execução #108 — CI na branch main](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47918284492).
@@ -28,8 +27,7 @@ Atualizado em 07/12/2026.
 
 ### Integração após o merge
 
-- [Execução #86 na branch main](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948).
-- Resultado: execução concluída com sucesso.
+- [Execução #108 na branch `main`](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47918284492): 64 testes aprovados, incluindo restauração do backup em schema temporário.
 
 ## Testes manuais locais
 
