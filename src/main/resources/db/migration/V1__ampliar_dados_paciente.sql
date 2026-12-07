@@ -10,5 +10,5 @@ ALTER TABLE pacientes
     ADD COLUMN convenio VARCHAR(80) NULL AFTER email;
 
 -- MySQL permite varios NULL em indice UNIQUE; registros legados permanecem validos.
--- A aplicacao normaliza CPF para 000.000.000-00 antes de persistir.
+-- A aplicacao normaliza CPF para somente 11 digitos antes de persistir.
 CREATE UNIQUE INDEX uq_pacientes_cpf ON pacientes (cpf);
