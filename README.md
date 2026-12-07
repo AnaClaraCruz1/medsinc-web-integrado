@@ -1,92 +1,137 @@
 # MEDSiNC — Sistema Web
 
-Projeto Integrador da Etapa 9. Sistema web desenvolvido em Java com Spring Boot, MySQL, HTML, CSS e JavaScript.
+Este é o projeto integrador MEDSiNC, desenvolvido em Java com Spring Boot, Spring REST, JDBC e MySQL, com interface web em HTML, CSS e JavaScript. Nesta etapa, reuni a aplicação web, as funcionalidades de gestão e a persistência dos dados em banco de dados.
 
-## O que precisa ter instalado
+## Banco de dados — baixar e importar no MySQL
+
+Para começar, disponibilizei o script SQL da estrutura do banco de dados, baseado na Etapa 6.
+
+- **[Baixar o script SQL — medsinc_schema_etapa6.sql](https://raw.githubusercontent.com/AnaClaraCruz1/medsinc-web-integrado/main/docs/banco-de-dados/medsinc_schema_etapa6.sql)**
+- [Visualizar o script SQL no GitHub](https://github.com/AnaClaraCruz1/medsinc-web-integrado/blob/main/docs/banco-de-dados/medsinc_schema_etapa6.sql)
+
+### Como criar o banco pelo MySQL Workbench
+
+1. Baixe o arquivo SQL pelo link acima.
+2. Abra o MySQL Workbench e conecte-se ao seu servidor MySQL.
+3. Abra o arquivo `medsinc_schema_etapa6.sql` no Workbench.
+4. Execute o script para criar o banco `medsinc` e suas tabelas.
+5. Confira o schema `medsinc` no painel **Schemas**.
+
+Em seguida, aplique a migração da Etapa 9, uma única vez, no banco criado:
+
+- [Visualizar a migração V1 — ampliar dados de pacientes](https://github.com/AnaClaraCruz1/medsinc-web-integrado/blob/main/src/main/resources/db/migration/V1__ampliar_dados_paciente.sql)
+- [Baixar a migração V1](https://raw.githubusercontent.com/AnaClaraCruz1/medsinc-web-integrado/main/src/main/resources/db/migration/V1__ampliar_dados_paciente.sql)
+
+Essa migração acrescenta os campos de CPF, data de nascimento, telefone, e-mail e convênio à tabela de pacientes, mantendo a estrutura e os registros legados.
+
+> Se o banco já foi criado e a migração já foi aplicada, não execute os scripts novamente. Antes de aplicar alterações em um banco que já contém dados, faça uma cópia de segurança.
+
+## Executar o projeto pelo Maven ou NetBeans
+
+Também é possível preparar e executar toda a aplicação diretamente pelo ambiente Java.
+
+### Requisitos
 
 - JDK 17 ou superior.
 - MySQL 8.
 - Maven.
-- NetBeans (opcional, para abrir e executar o projeto).
+- NetBeans (opcional, para abrir e executar o projeto pela IDE).
 
-## 1. Preparar o banco de dados
+### Configurar a conexão com o MySQL
 
-No MySQL Workbench, abra e execute:
-
-`docs/banco-de-dados/medsinc_schema_etapa6.sql`
-
-Esse script cria o banco `medsinc` e as tabelas principais.
-
-Depois, execute uma única vez a migração:
-
-`src/main/resources/db/migration/V1__ampliar_dados_paciente.sql`
-
-Ela acrescenta os dados de CPF, nascimento, telefone, e-mail e convênio à tabela de pacientes.
-
-**Atenção:** se o banco já foi preparado e a migração já foi aplicada, não execute esses scripts novamente. Não apague nem recrie um banco que contenha seus dados.
-
-## 2. Configurar a conexão
-
-A aplicação lê três variáveis de ambiente:
+A aplicação utiliza estas variáveis de ambiente para acessar o banco:
 
 - `MEDSINC_DB_URL`: endereço JDBC do banco.
 - `MEDSINC_DB_USER`: usuário do MySQL.
 - `MEDSINC_DB_PASSWORD`: senha do MySQL.
 
-Exemplo de endereço:
+Exemplo de endereço JDBC:
 
-`jdbc:mysql://localhost:3306/medsinc?serverTimezone=America/Sao_Paulo`
+```text
+jdbc:mysql://localhost:3306/medsinc?serverTimezone=America/Sao_Paulo
+```
 
-Configure usuário e senha conforme sua instalação do MySQL. Não coloque senhas diretamente no código nem envie arquivos com credenciais ao GitHub.
+Configure o usuário e a senha de acordo com sua instalação do MySQL. As credenciais ficam no ambiente de execução, fora do código-fonte.
 
-## 3. Executar o projeto
+### Executar pelo terminal
 
-Abra o terminal na pasta que contém o arquivo `pom.xml` e execute:
+Abra o terminal na pasta principal do projeto, onde está o arquivo `pom.xml`, e execute:
 
 ```bash
 mvn clean test
 mvn spring-boot:run
 ```
 
-A primeira linha executa os testes. A segunda inicia o sistema.
+O primeiro comando compila o projeto e executa os testes. O segundo inicia a aplicação.
 
-No NetBeans, também é possível abrir a pasta do projeto como projeto Maven e executar a aplicação por ele.
+### Executar pelo NetBeans
 
-Depois de iniciar, acesse:
+1. Abra o NetBeans.
+2. Selecione **File > Open Project** e escolha a pasta do projeto.
+3. Aguarde o Maven carregar as dependências.
+4. Configure as variáveis de ambiente da conexão com o MySQL na execução.
+5. Execute a classe principal `MedsincWebApplication`.
 
-http://localhost:8080
+Depois que a aplicação iniciar, acesse:
 
-## 4. Fazer backup
+[http://localhost:8080](http://localhost:8080)
 
-Os backups SQL são gerados pelo próprio sistema. Por padrão, ficam na pasta `backups`. Para escolher outro local, configure a variável opcional `MEDSINC_BACKUP_DIR`.
+## Funcionalidades
 
-Guarde os arquivos de backup em local seguro. Não envie dumps do banco ao GitHub.
+A aplicação reúne os seguintes módulos:
 
-## Principais funcionalidades
-
-- Cadastro e consulta de pacientes.
+- Autenticação de usuários e controle de acesso por perfil.
+- Cadastro, consulta e pesquisa de pacientes.
 - Agendamento e gerenciamento de consultas.
-- Controle de estoque.
+- Controle de medicamentos e estoque, com alerta de estoque mínimo.
 - Histórico médico.
 - Cadastro e gerenciamento de usuários.
-- Relatórios.
-- Geração de backup SQL.
+- Indicadores e relatórios.
+- Geração de backup SQL do banco de dados.
+
+As operações são realizadas pela interface web e integradas aos serviços e repositórios Java, com persistência no MySQL.
 
 ## Testes e validação
 
-O projeto possui testes automatizados e integração com MySQL. A suíte local foi executada com sucesso, e a autora também confirmou a execução normal da aplicação conectada ao MySQL.
+Implementei testes automatizados para as regras de negócio, os serviços e os controladores, além de testes de integração com MySQL.
 
-A [validação automatizada no GitHub Actions](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948) também foi concluída com sucesso: 54 testes unitários e 9 testes de integração com MySQL.
+A validação integrada executou **54 testes unitários e 9 testes de integração com MySQL**, totalizando **63 testes aprovados**, sem falhas, erros ou testes ignorados.
+
+- [Execução #84 — validação integrada com MySQL](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577140199)
+- [Execução #86 — validação após integração na branch main](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948)
+
+Também realizei verificações manuais da aplicação conectada ao MySQL, incluindo cadastro e consulta de pacientes, agendamento, estoque, histórico médico, usuários, relatórios, autenticação e controle de acesso.
+
+## Tecnologias utilizadas
+
+- Java 17.
+- Spring Boot 3.5.7 e Spring REST.
+- JDBC e MySQL 8.
+- HTML5, CSS3 e JavaScript.
+- Maven.
+- JUnit e Spring Boot Test.
+- Git e GitHub Actions.
 
 ## Estrutura do projeto
 
-- `src/main/java`: código Java.
-- `src/main/resources/static`: páginas, estilos e JavaScript.
-- `src/main/resources/db/migration`: migrações do banco.
-- `src/test`: testes automatizados.
-- `docs`: documentação e script de criação do banco.
+- `src/main/java`: classes Java, controladores, serviços, modelos e repositórios JDBC.
+- `src/main/resources/static`: páginas web, estilos CSS e scripts JavaScript.
+- `src/main/resources/db/migration`: migrações do banco de dados.
+- `src/test`: testes automatizados e de integração.
+- `docs/banco-de-dados`: script SQL para criação da estrutura do banco.
+- `docs`: documentação técnica, plano de integração e evidências.
 
-## Cuidados ao compartilhar
+## Backup e segurança
 
-Não inclua no pacote de entrega arquivos `.env`, senhas, pastas `target` ou dumps SQL com dados do banco.
+A aplicação permite gerar arquivos SQL de backup no servidor. O diretório pode ser configurado pela variável opcional `MEDSINC_BACKUP_DIR`.
+
+As senhas dos usuários são protegidas com BCrypt, a sessão utiliza cookie HttpOnly e há proteção CSRF nas operações de escrita, além de permissões conforme o perfil autenticado.
+
+Por conter informações pessoais e hashes de senha, os arquivos de backup devem ser armazenados em local protegido. Não inclua credenciais, arquivos `.env` ou dumps com dados locais no repositório ou no pacote acadêmico.
+
+## Repositório
+
+O código-fonte, a documentação e o histórico de desenvolvimento estão disponíveis em:
+
+[GitHub — AnaClaraCruz1/medsinc-web-integrado](https://github.com/AnaClaraCruz1/medsinc-web-integrado)
 
