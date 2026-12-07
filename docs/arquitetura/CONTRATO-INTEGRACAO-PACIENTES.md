@@ -9,43 +9,42 @@ telefone, e-mail e convênio. Nenhuma coluna antiga é removida ou renomeada.
 
 Registros antigos continuam consultáveis. Como não há data de nascimento,
 CPF ou convênio confiáveis no legado, os campos novos permanecem nulos nesses
-registros. A idade legada não deve ser convertida em uma data de nascimento
-inventada.
+registros. A idade legada não é convertida em uma data de nascimento presumida.
 
 ## Regras para o novo cadastro
 
 - Nome: obrigatório, até 55 caracteres no formulário.
-- CPF: obrigatório no novo cadastro; normalizar para dígitos e armazenar
-  somente com dígitos (11 caracteres). A máscara é apenas de apresentação no navegador. Não aplicar validação matemática dos dígitos.
-  Bloquear duplicidade no serviço e por índice UNIQUE no banco.
+- CPF: obrigatório no novo cadastro; normalizado para dígitos e armazenado
+  somente com dígitos (11 caracteres). A máscara é apenas de apresentação no navegador. Não é aplicada validação matemática dos dígitos.
+  A duplicidade é bloqueada no serviço e por índice UNIQUE no banco.
 - Nascimento: obrigatório, data válida e não futura. A idade é calculada
   na camada de serviço no momento da gravação para manter compatibilidade
   com a coluna legada `idade`.
 - Telefone e endereço: obrigatórios conforme formulário.
-- E-mail: opcional; validar formato quando informado.
+- E-mail: opcional; o formato é validado quando informado.
 - Convênio: obrigatório conforme formulário.
-- `usuario_cadastro_id`: deve vir da identidade autenticada no servidor.
-  Nunca aceitar esse identificador como dado confiável enviado pelo navegador
-  e nunca assumir o ID 1.
+- `usuario_cadastro_id`: obtido da identidade autenticada no servidor.
+  O identificador não é aceito como dado confiável enviado pelo navegador.
 
-## API implementada e pendente
+## API implementada
 
 - `POST /api/auth/login`, `GET /api/auth/me` e `POST /api/auth/logout` — autenticação e sessão.
-- `GET /api/pacientes` — implementado; lista e aceita `?busca=` para filtrar por nome ou CPF. Exige sessão.
-- `GET /api/pacientes/{id}` — implementado; consulta um registro. Exige sessão.
-- `POST /api/pacientes` — implementado; cria um registro. Exige sessão e usa o ID do usuário autenticado.
-- `PUT /api/pacientes/{id}` — pendente.
-- `DELETE /api/pacientes/{id}` — pendente.
+- `GET /api/pacientes` — lista registros e aceita `?busca=` para filtrar por nome ou CPF. Exige sessão.
+- `GET /api/pacientes/{id}` — consulta um registro. Exige sessão.
+- `POST /api/pacientes` — cria um registro. Exige sessão e utiliza o ID do usuário autenticado.
 
-As respostas usam DTOs e não expõem entidades JDBC diretamente. As telas de cadastro e consulta consomem os endpoints de pacientes; o fluxo não utiliza localStorage.
-A exclusão deve respeitar as FKs existentes: consultas e históricos ligados
-ao paciente possuem exclusão em cascata no esquema original; essa consequência
-deve ser informada e protegida por autorização antes de habilitar a operação.
+## Política de preservação dos pacientes
+
+A API e a interface disponibilizam cadastro, listagem, pesquisa e consulta de pacientes. Não são disponibilizadas operações de atualização ou exclusão de cadastro nesta versão.
+
+A ausência de exclusão é uma decisão funcional intencional: o cadastro é mantido como referência para consultas e histórico médico, contribuindo para a continuidade das informações e a rastreabilidade dos atendimentos. Uma exclusão direta poderia afetar registros relacionados e eliminar contexto necessário para compreender o histórico do paciente.
+
+Situações excepcionais que exijam alteração ou eliminação de dados devem seguir procedimento administrativo próprio, com avaliação das relações existentes e das obrigações aplicáveis de proteção e conservação de dados. Essa decisão não equivale a afirmar que dados pessoais devam ser conservados indefinidamente.
+
+## Relacionamentos e integridade
+
+O esquema original possui relacionamentos entre pacientes, consultas e históricos médicos, incluindo regras de exclusão em cascata. Por isso, operações diretas no banco que removam pacientes podem afetar registros relacionados. A interface não oferece essa operação como ação cotidiana do sistema.
 
 ## Execução da migração
 
-Fazer backup antes de alterar o banco. Executar o arquivo SQL uma única vez
-em um banco já criado com o esquema da Etapa 6. Não executar novamente se
-as colunas ou o índice já existirem. Confirmar a versão do MySQL e inspecionar
-duplicidades antes de aplicar em uma base que já tenha dados preenchidos em
-`cpf` por alguma evolução anterior.
+Fazer backup antes de alterar uma base existente. Executar o arquivo SQL uma única vez em um banco já criado com o esquema da Etapa 6. Não executar novamente se as colunas ou o índice já existirem. Em bases com dados preenchidos por evoluções anteriores, conferir duplicidades de CPF antes da aplicação.
