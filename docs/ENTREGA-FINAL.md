@@ -1,39 +1,70 @@
 # Entrega final — MEDSiNC
 
-## Projeto
+## Apresentação
+
+O MEDSiNC é uma aplicação web desenvolvida em Java com Spring Boot, API REST, JDBC e MySQL. A entrega integra a estrutura e as regras de negócio trabalhadas nas Etapas 6 e 7 à interface desenvolvida na Etapa 8, reunindo os módulos em uma aplicação conectada ao banco de dados.
+
 - Repositório: https://github.com/AnaClaraCruz1/medsinc-web-integrado
 - Branch de entrega: `main`.
-- Integração principal e validação MySQL incorporadas por meio dos PRs nº 3 e nº 4.
+- Integração registrada nos pull requests nº 3 e nº 4.
 
-## Validação
+## Validação da aplicação
 
-- A autora confirmou em 05/12/2026 que a aplicação foi iniciada localmente, conectou ao MySQL e está funcionando normalmente, com validações dos fluxos.
-- Suíte local no Windows com Java 24.0.2: 54 testes unitários, zero falhas, zero erros e zero ignorados; resultado `BUILD SUCCESS`.
-- CI integrada: 54 testes unitários + 9 testes de integração MySQL = 63 testes, todos aprovados.
-- CI pós-merge na branch `main`: [execução #86](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948), concluída com sucesso.
-- Os testes de integração cobrem conexão e esquema MySQL, cadastro e listagem de consultas, conflitos por paciente e médico, cancelamento, alteração de status, perfil médico, geração de backup e concorrência de agendamentos.
-- Testes manuais confirmados pela autora: consultas, estoque, histórico médico, usuários e relatórios.
-- O bugtracking foi registrado nas [Issues #1](https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/1) e [#2](https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/2), ambas corrigidas e encerradas.
+A aplicação foi iniciada localmente no Windows e conectada ao MySQL. Os fluxos foram verificados pela interface web e os registros foram conferidos diretamente no banco de dados.
+
+A validação automatizada apresentou os seguintes resultados:
+
+- **54 testes unitários:** aprovados, sem falhas, erros ou testes ignorados na execução local.
+- **9 testes de integração com MySQL:** aprovados.
+- **63 testes no total** na execução integrada.
+- CI pré-merge: [execução #84](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577140199).
+- CI pós-merge na branch `main`: [execução #86](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948).
+
+Os testes de integração abrangem conexão e estrutura do MySQL, operações com consultas, conflitos de agendamento por paciente e médico, cancelamento, alteração de status, validação do perfil médico, geração de backup e concorrência de agendamentos.
+
+Na validação manual local também foram conferidos os módulos de pacientes, consultas, estoque, histórico médico, usuários e relatórios, além de autenticação, permissões e persistência dos dados. Os registros criados durante os testes foram consultados no MySQL para confirmar a gravação e, quando aplicável, a exclusão realizada pela interface.
 
 ## Banco de dados
 
-O projeto contém o script de estrutura da Etapa 6 e a migração incremental da Etapa 9. A migração acrescenta os campos complementares de pacientes e o índice único de CPF, preservando os registros legados.
+O repositório disponibiliza o script de criação da estrutura original, utilizado como base para o banco `medsinc`, e a migração incremental da Etapa 9.
 
-A conexão local com MySQL foi executada e validada pela autora. A CI também cria um MySQL temporário, prepara o esquema e executa os testes de integração.
+A migração `V1__ampliar_dados_paciente.sql` acrescenta os campos complementares de pacientes — CPF, data de nascimento, telefone, e-mail e convênio — e o índice único de CPF, preservando as colunas anteriores e os registros legados.
+
+A conexão local com MySQL foi realizada e validada. A integração contínua também prepara uma instância temporária do MySQL, cria o esquema, aplica a migração e executa os testes de integração.
+
+## Critérios de preservação dos registros
+
+O sistema mantém os cadastros de pacientes e o histórico de consultas como registros permanentes da operação. Por decisão de projeto, a interface não oferece exclusão de pacientes nem de consultas.
+
+Essa escolha favorece a continuidade do histórico e a rastreabilidade dos atendimentos. As consultas são acompanhadas por seus status, como agendada, finalizada ou cancelada, em vez de serem removidas do sistema. Situações administrativas excepcionais devem seguir procedimento próprio e considerar os relacionamentos e as obrigações aplicáveis à proteção e à conservação dos dados.
+
+No estoque, a exclusão de itens é disponibilizada para a gestão de registros, conforme as regras implementadas no módulo.
 
 ## Backup
 
-A geração do arquivo SQL foi testada localmente e na CI. O arquivo de backup local permanece fora do GitHub e do pacote de entrega. A restauração de um dump em outro banco não foi executada; isso não impede a validação da conexão, do funcionamento do sistema ou da geração do backup.
+A geração do arquivo SQL de backup foi executada localmente e também é coberta por teste de integração. O arquivo gerado contém dados do banco e deve ser armazenado em local protegido, fora do repositório e do pacote acadêmico.
 
-## Segurança e cuidados
+A validação realizada nesta etapa confirma a geração do arquivo; não inclui um ensaio de restauração em uma segunda instância de banco de dados.
 
-- Senhas são armazenadas com BCrypt.
+## Segurança e configuração
+
+- As credenciais de conexão são fornecidas por variáveis de ambiente.
+- As senhas dos usuários são protegidas com BCrypt.
 - A sessão utiliza cookie HttpOnly e SameSite=Lax.
-- Há proteção CSRF nos métodos de escrita e permissões por perfil.
-- Não incluir arquivos `.env`, senhas, pastas `target` ou dumps SQL com dados locais no pacote acadêmico.
+- Há proteção CSRF nas operações de escrita e controle de acesso conforme o perfil autenticado.
+- Arquivos `.env`, senhas e dumps com dados locais não devem ser incluídos no repositório ou no pacote acadêmico.
+
+## Bugtracking e versionamento
+
+As ocorrências registradas durante o desenvolvimento foram acompanhadas no GitHub:
+
+- [Issue #1 — geração de backup](https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/1): correção concluída e issue encerrada.
+- [Issue #2 — serviço de consultas](https://github.com/AnaClaraCruz1/medsinc-web-integrado/issues/2): correção concluída e issue encerrada.
+
+A integração e a evolução do projeto estão registradas no histórico de commits e nos pull requests incorporados à branch principal.
 
 ## Pacote de entrega
 
-- Repositório: https://github.com/AnaClaraCruz1/medsinc-web-integrado
-- [Baixar ZIP da branch principal](https://github.com/AnaClaraCruz1/medsinc-web-integrado/archive/refs/heads/main.zip)
+O código-fonte e a documentação estão disponíveis no repositório. O pacote compactado da branch principal pode ser obtido pelo link:
 
+[Baixar ZIP da branch main](https://github.com/AnaClaraCruz1/medsinc-web-integrado/archive/refs/heads/main.zip)
