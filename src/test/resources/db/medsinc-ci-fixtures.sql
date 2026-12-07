@@ -10,10 +10,10 @@ INSERT INTO pacientes (
     paciente_id, nome, cpf, data_nascimento, idade, endereco, contato,
     telefone, email, convenio, usuario_cadastro_id
 ) VALUES
-    (1, 'Paciente Ficticio A', '111.111.111-11', '1990-01-01', 36,
+    (1, 'Paciente Ficticio A', '11111111111', '1990-01-01', 36,
      'Endereco ficticio', '31999990001', '31999990001',
      'paciente-a@medsinc.invalid', 'Particular', 1),
-    (2, 'Paciente Ficticio B', '222.222.222-22', '1985-02-02', 41,
+    (2, 'Paciente Ficticio B', '22222222222', '1985-02-02', 41,
      'Endereco ficticio', '31999990002', '31999990002',
      'paciente-b@medsinc.invalid', 'Particular', 1);
 
