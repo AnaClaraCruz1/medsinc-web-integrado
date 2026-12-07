@@ -41,13 +41,12 @@ A integração contínua utiliza uma instância temporária do MySQL 8.4. O proc
 
 - [x] Preparação do esquema e aplicação da migração.
 - [x] 54 testes unitários aprovados.
-- [x] 9 testes de integração com MySQL aprovados.
-- [x] 63 testes aprovados no total.
+- [x] 10 testes de integração com MySQL aprovados.
+- [x] 64 testes aprovados no total.
 - [x] Conexão, esquema, persistência, consultas, conflitos de agenda, cancelamento, alteração de status e perfil médico verificados.
 - [x] Concorrência de agendamentos verificada com transações simultâneas.
-- [x] Geração de backup verificada.
-- [x] CI pré-merge #84: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577140199.
-- [x] CI pós-merge #86: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948.
+- [x] Geração e restauração de backup verificadas em schema temporário isolado.
+- [x] CI na branch `main`, execução #108: https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47918284492.
 
 ## Decisões de preservação dos registros
 
@@ -57,7 +56,7 @@ O acompanhamento das consultas ocorre por alteração de status — por exemplo,
 
 ## Backup e dados
 
-A geração do arquivo SQL foi validada localmente e na integração contínua. O arquivo contém dados do banco e deve permanecer em local protegido, fora do GitHub e do pacote acadêmico. A validação desta etapa contempla a geração do arquivo, não um ensaio de restauração em outro banco.
+A geração do arquivo SQL foi validada localmente e na integração contínua. A restauração também foi executada na CI em um schema temporário: o teste cria o schema, aplica a estrutura da Etapa 6 e a migração V1, importa o backup, confere registros e remove o schema de teste. O arquivo contém dados do banco e deve permanecer em local protegido, fora do GitHub e do pacote acadêmico.
 
 ## Resultado
 

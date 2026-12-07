@@ -62,7 +62,7 @@ mvn clean test
 mvn spring-boot:run
 ```
 
-O primeiro comando compila o projeto e executa os testes. O segundo inicia a aplicação.
+O primeiro comando compila o projeto e executa os testes unitários. O segundo inicia a aplicação. A suíte de integração com MySQL é executada no GitHub Actions pelo perfil `integration` (`mvn -Pintegration clean verify`), em banco temporário isolado. Não execute esse perfil apontando para banco de produção: o teste de restauração cria e remove um schema temporário e exige permissão para isso.
 
 ### Executar pelo NetBeans
 
@@ -95,12 +95,11 @@ As operações são realizadas pela interface web e integradas aos serviços e r
 
 Implementei testes automatizados para as regras de negócio, os serviços e os controladores, além de testes de integração com MySQL.
 
-A validação integrada executou **54 testes unitários e 9 testes de integração com MySQL**, totalizando **63 testes aprovados**, sem falhas, erros ou testes ignorados.
+A validação integrada executou **54 testes unitários e 10 testes de integração com MySQL**, totalizando **64 testes aprovados**, sem falhas, erros ou testes ignorados.
 
-- [Execução #84 — validação integrada com MySQL](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577140199)
-- [Execução #86 — validação após integração na branch main](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948)
+- [Execução #108 — validação integrada e restauração de backup na branch main](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47918284492)
 
-Também realizei verificações manuais da aplicação conectada ao MySQL, incluindo cadastro e consulta de pacientes, agendamento, estoque, histórico médico, usuários, relatórios, autenticação e controle de acesso.
+Também realizei verificações manuais da aplicação conectada ao MySQL, incluindo cadastro e consulta de pacientes, agendamento, estoque, histórico médico, usuários, relatórios, autenticação e controle de acesso. A suíte de integração também gera um backup, prepara um schema temporário vazio com a estrutura e a migração V1, restaura o arquivo SQL nesse schema e confere as quantidades de pacientes e usuários e a presença de um registro fictício.
 
 ## Tecnologias utilizadas
 
@@ -123,7 +122,7 @@ Também realizei verificações manuais da aplicação conectada ao MySQL, inclu
 
 ## Backup e segurança
 
-A aplicação permite gerar arquivos SQL de backup no servidor. O diretório pode ser configurado pela variável opcional `MEDSINC_BACKUP_DIR`.
+A aplicação permite gerar arquivos SQL de backup no servidor. O diretório pode ser configurado pela variável opcional `MEDSINC_BACKUP_DIR`. A restauração foi validada automaticamente no GitHub Actions em um schema temporário separado, removido ao final do teste.
 
 As senhas dos usuários são protegidas com BCrypt, a sessão utiliza cookie HttpOnly e há proteção CSRF nas operações de escrita, além de permissões conforme o perfil autenticado.
 

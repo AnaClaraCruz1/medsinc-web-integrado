@@ -63,7 +63,7 @@ Os registros de consultas são preservados. O acompanhamento do atendimento ocor
 - Consultas: `ConsultaJdbcRepository`, com relacionamento para pacientes e usuários médicos.
 - Estoque, histórico, usuários, relatórios e backups: `GestaoJdbcRepository`.
 - Backup: `BackupBancoService` gera arquivo SQL de dados no servidor, sem comando destrutivo de exclusão. Registros existentes são atualizados com `INSERT ... ON DUPLICATE KEY UPDATE`, sem excluir e reinserir as linhas. O esquema precisa existir no banco de destino.
-- A geração do arquivo é coberta por teste de integração em diretório temporário. A validação desta etapa contempla a geração do backup, não um ensaio de restauração em outro banco.
+- A integração contínua testa a geração e a restauração do arquivo em um schema temporário separado. O teste cria a estrutura original, aplica a migração V1, importa os dados do backup, confere registros e remove o schema temporário ao final.
 
 ## Cuidados com os dados
 
@@ -74,4 +74,4 @@ Os registros de consultas são preservados. O acompanhamento do atendimento ocor
 
 ## Validação
 
-A integração contínua utiliza MySQL temporário, cria o esquema com o script do projeto, aplica a migração incremental, carrega dados fictícios e executa testes unitários e de integração. A validação de concorrência, persistência JDBC e geração de backup é registrada separadamente das verificações manuais da interface.
+A integração contínua utiliza MySQL temporário, cria o esquema com o script do projeto, aplica a migração incremental, carrega dados fictícios e executa testes unitários e de integração. A suíte também restaura o backup em um schema temporário independente e confere os registros recuperados. A validação de concorrência, persistência JDBC, geração e restauração de backup é registrada separadamente das verificações manuais da interface.

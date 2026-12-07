@@ -20,9 +20,10 @@ Atualizado em 07/12/2026.
 ### Integração com MySQL no GitHub Actions
 
 - [Execução pré-merge #84](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577140199).
-- 54 testes unitários e 9 testes de integração MySQL: 63 testes aprovados.
+- 54 testes unitários e 10 testes de integração MySQL: 64 testes aprovados.
 - MySQL 8.4 temporário; esquema criado pelo script do projeto e migração incremental aplicada.
-- Foram verificados conexão, estrutura do banco, consultas, conflitos de agenda, cancelamento, alteração de status, perfil médico, geração de backup e concorrência.
+- [Execução #108 — CI na branch main](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47918284492).
+- Foram verificados conexão, estrutura do banco, consultas, conflitos de agenda, cancelamento, alteração de status, perfil médico, geração e restauração do backup em schema temporário e concorrência.
 - A validação sintática de `app.js` e `modules.js` foi aprovada.
 
 ### Integração após o merge
@@ -61,4 +62,4 @@ A exclusão de itens de estoque foi verificada separadamente, inclusive com cons
 
 ## Backup
 
-A geração do arquivo SQL foi executada localmente e também verificada pela integração contínua. A validação registrada contempla a geração do arquivo; não foi realizado ensaio de restauração em outro banco. O dump local deve permanecer fora do GitHub e do ZIP acadêmico.
+A geração do arquivo SQL foi executada localmente e a geração e restauração foram verificadas pela integração contínua. O teste cria um schema temporário, aplica a estrutura e a migração, importa o arquivo, confere registros e remove o schema de teste. O dump local deve permanecer fora do GitHub e do ZIP acadêmico.

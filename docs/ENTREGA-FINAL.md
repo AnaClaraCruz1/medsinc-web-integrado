@@ -15,12 +15,11 @@ A aplicação foi iniciada localmente no Windows e conectada ao MySQL. Os fluxos
 A validação automatizada apresentou os seguintes resultados:
 
 - **54 testes unitários:** aprovados, sem falhas, erros ou testes ignorados na execução local.
-- **9 testes de integração com MySQL:** aprovados.
-- **63 testes no total** na execução integrada.
-- CI pré-merge: [execução #84](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577140199).
-- CI pós-merge na branch `main`: [execução #86](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47577794948).
+- **10 testes de integração com MySQL:** aprovados.
+- **64 testes no total** na execução integrada.
+- CI na branch `main`: [execução #108 — testes e restauração do backup](https://github.com/AnaClaraCruz1/medsinc-web-integrado/actions/runs/47918284492).
 
-Os testes de integração abrangem conexão e estrutura do MySQL, operações com consultas, conflitos de agendamento por paciente e médico, cancelamento, alteração de status, validação do perfil médico, geração de backup e concorrência de agendamentos.
+Os testes de integração abrangem conexão e estrutura do MySQL, operações com consultas, conflitos de agendamento por paciente e médico, cancelamento, alteração de status, validação do perfil médico, geração e restauração de backup em schema temporário e concorrência de agendamentos.
 
 Na validação manual local também foram conferidos os módulos de pacientes, consultas, estoque, histórico médico, usuários e relatórios, além de autenticação, permissões e persistência dos dados. Os registros criados durante os testes foram consultados no MySQL para confirmar a gravação e, quando aplicável, a exclusão realizada pela interface.
 
@@ -42,9 +41,7 @@ No estoque, a exclusão de itens é disponibilizada para a gestão de registros,
 
 ## Backup
 
-A geração do arquivo SQL de backup foi executada localmente e também é coberta por teste de integração. O arquivo gerado contém dados do banco e deve ser armazenado em local protegido, fora do repositório e do pacote acadêmico.
-
-A validação realizada nesta etapa confirma a geração do arquivo; não inclui um ensaio de restauração em uma segunda instância de banco de dados.
+A geração do arquivo SQL de backup foi executada localmente e é coberta por teste de integração. A restauração também foi testada no GitHub Actions: o teste cria um schema temporário separado, aplica a estrutura original e a migração V1, importa o backup e confere os registros restaurados. O schema temporário é removido ao final. O arquivo gerado contém dados do banco e deve ser armazenado em local protegido, fora do repositório e do pacote acadêmico.
 
 ## Segurança e configuração
 
